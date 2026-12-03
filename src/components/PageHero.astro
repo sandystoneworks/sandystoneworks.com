@@ -1,0 +1,35 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  image: ImageMetadata;
+  alt?: string;
+  position?: string;
+}
+
+const { title, eyebrow, image, alt = '', position = 'center' } = Astro.props;
+---
+
+<section class="relative isolate flex min-h-[22rem] items-end overflow-hidden bg-stone-900 text-white sm:min-h-[28rem]">
+  <Image
+    src={image}
+    alt={alt}
+    widths={[640, 1280, 1800]}
+    width={1800}
+    quality={65}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="absolute inset-0 -z-10 size-full object-cover"
+    style={`object-position: ${position}`}
+  />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/40 to-stone-950/30"></div>
+  <div class="container-page pt-28 pb-12 sm:pb-16">
+    {eyebrow && <p class="eyebrow text-ochre-400">{eyebrow}</p>}
+    <h1 class="mt-3 max-w-3xl text-4xl leading-tight sm:text-6xl">{title}</h1>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { services } from '../data/services';
+import { site, testimonials } from '../data/site';
+import { getProjects } from '../lib/projects';
+import hero from '../assets/site/hero.webp';
+import logo from '../assets/site/logo-dog.webp';
+import wordmark from '../assets/site/wordmark-white.webp';
+import sandyKneeling from '../assets/site/sandy-kneeling-view.webp';
+import sandyMixer from '../assets/site/sandy-mixer.webp';
+
+const projects = await getProjects();
+const featured = [...projects.filter((p) => p.data.featured), ...projects.filter((p) => !p.data.featured)].slice(0, 3);
+---
+
+<Layout overlayHeader>
+  <!-- Hero -->
+  <section class="relative isolate flex min-h-dvh items-center overflow-hidden bg-stone-950 text-white">
+    <Image
+      src={hero}
+      alt="Stonemason Sandy kneeling on a flagstone patio, fitting a stone"
+      widths={[640, 1024, 1500]}
+      width={1500}
+      sizes="100vw"
+      quality={70}
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 size-full object-cover object-[center_35%]"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-stone-950/90 via-stone-950/60 to-stone-950/20"></div>
+
+    <div class="container-page pt-24 pb-16">
+      <div class="max-w-2xl">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <Image src={logo} alt="" width={240} class="h-auto w-20 shrink-0 sm:w-28" loading="eager" />
+          <Image src={wordmark} alt={site.name} width={800} class="h-auto w-56 sm:w-96" loading="eager" />
+        </div>
+        <h1 class="mt-8 text-4xl leading-[1.1] sm:text-6xl">
+          Stonework built to last for generations.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg text-white/80">
+          Patios, pathways, walls, stairs and masonry repairs across {site.serviceArea}.
+        </p>
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+          <a href="/portfolio" class="btn-primary">View our work</a>
+          <a href="/contact" class="btn-ghost">Get a quote</a>
+        </div>
+      </div>
+    </div>
+
+    <a
+      href="#services"
+      class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-white/60 hover:text-white sm:block"
+      aria-label="Scroll to services"
+    >
+      <svg class="size-8 animate-bounce motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="scroll-mt-16 py-20 sm:py-28">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Services</p>
+        <h2 class="mt-3 text-4xl sm:text-5xl">What we build</h2>
+        <p class="mt-4 text-lg text-stone-600">
+          From a single flagstone path to a full backyard transformation, every job is built by hand with
+          natural stone.
+        </p>
+      </div>
+
+      <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        {
+          services.map((service) => (
+            <li>
+              <a
+                href={`/portfolio?service=${service.slug}`}
+                class="group relative block overflow-hidden rounded-xl bg-stone-900"
+              >
+                <Image
+                  src={service.image}
+                  alt={service.alt}
+                  widths={[320, 480, 640]}
+                  width={640}
+                  sizes="(min-width: 1024px) 33vw, 50vw"
+                  class="aspect-square w-full object-cover opacity-90 transition duration-700 group-hover:scale-105 group-hover:opacity-100 sm:aspect-[4/3]"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
+                <h3 class="absolute inset-x-0 bottom-0 p-4 text-lg text-white sm:p-6 sm:text-2xl">
+                  {service.name}
+                </h3>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- About intro -->
+  <section class="bg-stone-100 py-20 sm:py-28">
+    <div class="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="grid grid-cols-2 gap-4">
+        <Image
+          src={sandyKneeling}
+          alt="Stonemason Sandy kneeling over a stone patio with a landscape view of Victoria in the background"
+          widths={[320, 640]}
+          width={640}
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          class="aspect-[2/3] w-full rounded-xl object-cover"
+        />
+        <Image
+          src={sandyMixer}
+          alt="Stonemason Sandy hosing down a cement mixer, surrounded by greenery"
+          widths={[320, 640]}
+          width={640}
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          class="mt-12 aspect-[2/3] w-full rounded-xl object-cover"
+        />
+      </div>
+      <div>
+        <p class="eyebrow">About Sandy</p>
+        <h2 class="mt-3 text-4xl sm:text-5xl">Heritage training, local craftsmanship</h2>
+        <p class="mt-6 text-lg leading-relaxed text-stone-700">
+          Sandy began as an apprentice stonemason restoring the Parliament Buildings in Ottawa, then went on
+          to restore the Empress Hotel and the BC Legislature. Today he brings that same care to homes across
+          {site.serviceArea}.
+        </p>
+        <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+          {
+            [
+              ['10+ years', 'of professional masonry'],
+              ['Insured', 'and WorkSafeBC covered'],
+              ['Heritage', 'restoration experience'],
+              ['Timber framing', 'pergolas, arbours & cabins'],
+            ].map(([big, small]) => (
+              <li class="rounded-lg border border-stone-200 bg-white p-4">
+                <p class="font-serif text-xl text-stone-900">{big}</p>
+                <p class="text-sm text-stone-600">{small}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <a href="/about" class="btn mt-8 bg-stone-900 text-white hover:bg-stone-700">More about Sandy</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent projects -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page">
+      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow">Portfolio</p>
+          <h2 class="mt-3 text-4xl sm:text-5xl">Recent projects</h2>
+        </div>
+        <a href="/portfolio" class="font-semibold text-moss-600 hover:text-moss-700">See all projects →</a>
+      </div>
+      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {featured.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="bg-moss-700 py-20 text-white sm:py-28">
+    <div class="container-page">
+      <p class="eyebrow text-ochre-400">Kind words</p>
+      <h2 class="mt-3 text-4xl sm:text-5xl">What clients say</h2>
+      <div class="mt-12 grid gap-6 lg:grid-cols-2">
+        {
+          testimonials.map((t) => (
+            <figure class="flex flex-col rounded-xl bg-white/5 p-7 ring-1 ring-white/10 sm:p-9">
+              <div class="text-ochre-400" aria-label="5 stars">★★★★★</div>
+              <blockquote class="mt-4 flex-1 text-lg leading-relaxed text-white/90">“{t.quote}”</blockquote>
+              <figcaption class="mt-6 font-semibold">— {t.name}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CallToAction />
+</Layout>

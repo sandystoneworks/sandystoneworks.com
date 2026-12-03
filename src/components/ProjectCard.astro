@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { getCover, getPhotos, type Project } from '../lib/projects';
+import { serviceName } from '../data/services';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+
+const { project, eager = false } = Astro.props;
+const { title, location, services } = project.data;
+const photoCount = getPhotos(project).length;
+---
+
+<article
+  class="group relative overflow-hidden rounded-xl bg-stone-900 shadow-sm"
+  data-project
+  data-services={services.join(' ')}
+>
+  <a href={`/portfolio/${project.id}`} class="block">
+    <Image
+      src={getCover(project)}
+      alt=""
+      widths={[480, 720, 960]}
+      width={960}
+      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+      loading={eager ? 'eager' : 'lazy'}
+      class="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent"></div>
+    <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+      <p class="text-xs font-medium tracking-wider text-ochre-400 uppercase">
+        {services.slice(0, 2).map(serviceName).join(' · ')}
+      </p>
+      <h3 class="mt-1 text-2xl">{title}</h3>
+      <p class="mt-1 text-sm text-white/75">
+        {location}{location && ' · '}{photoCount} photos
+      </p>
+    </div>
+  </a>
+</article>

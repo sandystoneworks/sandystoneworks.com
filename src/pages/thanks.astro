@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+---
+
+<Layout title="Thanks for your message">
+  <section class="container-page py-24 text-center sm:py-32">
+    <p class="eyebrow">Message sent</p>
+    <h1 class="mt-3 text-4xl sm:text-5xl">Thanks for getting in touch</h1>
+    <p class="mx-auto mt-5 max-w-lg text-lg text-stone-600">
+      Sandy will get back to you soon. If it’s urgent, call <a href={`tel:${site.phone}`} class="underline">{site.phone}</a>.
+    </p>
+    <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="/portfolio" class="btn-primary">Browse the portfolio</a>
+      <a href="/" class="btn border border-stone-300 hover:bg-stone-100">Back to home</a>
+    </div>
+  </section>
+</Layout>

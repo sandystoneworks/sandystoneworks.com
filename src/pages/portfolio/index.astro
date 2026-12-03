@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { services } from '../../data/services';
+import { getProjects } from '../../lib/projects';
+import heroImage from '../../assets/site/cta.webp';
+
+const projects = await getProjects();
+const usedServices = services.filter((s) => projects.some((p) => p.data.services.includes(s.slug)));
+---
+
+<Layout
+  title="Portfolio"
+  description="Recent stonework projects by Sandy Stoneworks: flagstone patios, pathways, drystack walls, stone stairs and more in Victoria and Pender Island, BC."
+  overlayHeader
+>
+  <PageHero eyebrow="Portfolio" title="Our work" image={heroImage}>
+    <p class="mt-4 max-w-xl text-lg text-white/80">
+      A selection of patios, pathways, walls and stairs built across Greater Victoria and Pender Island.
+    </p>
+  </PageHero>
+
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by service" data-filters>
+        <button type="button" data-filter="" aria-pressed="true" class="filter-chip">All projects</button>
+        {
+          usedServices.map((s) => (
+            <button type="button" data-filter={s.slug} aria-pressed="false" class="filter-chip">
+              {s.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-project-grid>
+        {projects.map((project, i) => <ProjectCard project={project} eager={i < 3} />)}
+      </div>
+      <p data-empty hidden class="mt-10 text-stone-600">
+        No projects in this category yet. <a href="/portfolio" class="underline">See all projects</a>.
+      </p>
+    </div>
+  </section>
+
+  <CallToAction />
+</Layout>
+
+<style>
+  @reference "../../styles/global.css";
+
+  .filter-chip {
+    @apply cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-500;
+  }
+  .filter-chip[aria-pressed='true'] {
+    @apply border-stone-900 bg-stone-900 text-white;
+  }
+</style>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  const apply = (service: string) => {
+    let shown = 0;
+    for (const card of cards) {
+      const match = !service || card.dataset.services!.split(' ').includes(service);
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === service));
+    empty.hidden = shown > 0;
+  };
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const service = b.dataset.filter ?? '';
+      const url = new URL(location.href);
+      if (service) url.searchParams.set('service', service);
+      else url.searchParams.delete('service');
+      history.replaceState(null, '', url);
+      apply(service);
+    });
+  }
+
+  apply(new URLSearchParams(location.search).get('service') ?? '');
+</script>

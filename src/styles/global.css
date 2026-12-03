@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+
+  /* Warm, stone-inspired palette */
+  --color-stone-50: #f7f5f1;
+  --color-stone-100: #eeeae3;
+  --color-stone-200: #ddd6ca;
+  --color-stone-300: #c4b9a8;
+  --color-stone-400: #a39683;
+  --color-stone-500: #857866;
+  --color-stone-600: #6a5f50;
+  --color-stone-700: #514940;
+  --color-stone-800: #36312b;
+  --color-stone-900: #221f1b;
+  --color-stone-950: #151310;
+
+  --color-moss-500: #66734f;
+  --color-moss-600: #525d3f;
+  --color-moss-700: #414a33;
+
+  --color-ochre-400: #d29a5c;
+  --color-ochre-500: #b97f3f;
+}
+
+@layer base {
+  html {
+    @apply bg-stone-50 text-stone-900 antialiased;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ochre-500;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.2em] uppercase text-ochre-500;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
+}
+
+@utility btn-primary {
+  @apply btn bg-ochre-500 text-white hover:bg-ochre-400;
+}
+
+@utility btn-ghost {
+  @apply btn border border-current hover:bg-white/10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

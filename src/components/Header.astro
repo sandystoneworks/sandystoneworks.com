@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import hammer from '../assets/site/hammer.webp';
+import { nav, site } from '../data/site';
+
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header
+  data-header
+  data-overlay={overlay ? '' : undefined}
+  class:list={[
+    'top-0 z-40 w-full text-white transition-colors duration-300',
+    overlay ? 'fixed bg-transparent' : 'sticky bg-stone-900',
+  ]}
+>
+  <div class="container-page flex h-16 items-center justify-between sm:h-20">
+    <a href="/" class="flex items-center gap-3" aria-label={`${site.name} home`}>
+      <Image src={hammer} alt="" width={56} class="h-auto w-10 sm:w-12" loading="eager" />
+      <span class="font-serif text-lg font-semibold tracking-wide sm:text-xl">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-8 text-sm font-medium">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class="relative py-2 text-white/80 transition hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:scale-x-0 after:bg-ochre-400 after:transition aria-[current=page]:after:scale-x-100 hover:after:scale-x-100"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={`tel:${site.phone}`} class="btn-primary px-5 py-2.5">Call {site.phone}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      data-menu-button
+      class="-mr-2 rounded p-2 md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="sr-only">Open menu</span>
+      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path data-icon-open stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path data-icon-close class="hidden" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" data-menu hidden class="border-t border-white/10 bg-stone-900 md:hidden">
+    <ul class="container-page flex flex-col gap-1 py-4 text-lg">
+      {
+        nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="block rounded px-2 py-3 text-white/85 aria-[current=page]:text-ochre-400"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-3">
+        <a href={`tel:${site.phone}`} class="btn-primary w-full">Call {site.phone}</a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const button = header.querySelector<HTMLButtonElement>('[data-menu-button]')!;
+  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+  const isOverlay = header.hasAttribute('data-overlay');
+
+  const updateBackground = () => {
+    if (!isOverlay) return;
+    const solid = window.scrollY > 40 || !menu.hidden;
+    header.classList.toggle('bg-stone-900', solid);
+    header.classList.toggle('bg-transparent', !solid);
+    header.classList.toggle('shadow-lg', solid);
+  };
+
+  button.addEventListener('click', () => {
+    const open = menu.hidden === true;
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('[data-icon-open]')!.classList.toggle('hidden', open);
+    button.querySelector('[data-icon-close]')!.classList.toggle('hidden', !open);
+    updateBackground();
+  });
+
+  window.addEventListener('scroll', updateBackground, { passive: true });
+  updateBackground();
+</script>

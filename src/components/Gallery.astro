@@ -1,0 +1,94 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../lib/projects';
+
+interface Props {
+  photos: Photo[];
+  title: string;
+}
+
+const { photos, title } = Astro.props;
+
+const items = await Promise.all(
+  photos.map(async (photo, i) => {
+    const full = await getImage({ src: photo.image, width: Math.min(photo.image.width, 1600), quality: 70 });
+    const width = Number(full.attributes.width ?? photo.image.width);
+    const height = Math.round((width / photo.image.width) * photo.image.height);
+    const alt = photo.caption ?? `${title}, photo ${i + 1} of ${photos.length}`;
+    return { ...photo, full: full.src, width, height, alt };
+  }),
+);
+---
+
+<div data-gallery class="columns-1 gap-4 sm:columns-2 lg:columns-3">
+  {
+    items.map((item, i) => (
+      <a
+        href={item.full}
+        data-pswp-width={item.width}
+        data-pswp-height={item.height}
+        data-caption={item.caption}
+        class="group mb-4 block break-inside-avoid overflow-hidden rounded-lg bg-stone-200"
+      >
+        <Image
+          src={item.image}
+          alt={item.alt}
+          widths={[400, 640, 900]}
+          width={900}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          loading={i < 3 ? 'eager' : 'lazy'}
+          class="w-full transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90"
+        />
+        {item.caption && <span class="block px-3 py-2 text-sm text-stone-600">{item.caption}</span>}
+      </a>
+    ))
+  }
+</div>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '[data-gallery]',
+    children: 'a',
+    pswpModule: () => import('photoswipe'),
+    bgOpacity: 0.95,
+    showHideAnimationType: 'fade',
+  });
+
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp?.ui?.registerElement({
+      name: 'caption',
+      order: 9,
+      isButton: false,
+      appendTo: 'root',
+      onInit: (el, pswp) => {
+        el.className = 'pswp__custom-caption';
+        pswp.on('change', () => {
+          const caption = pswp.currSlide?.data.element?.dataset.caption;
+          el.textContent = caption ?? '';
+          el.hidden = !caption;
+        });
+      },
+    });
+  });
+
+  lightbox.init();
+</script>
+
+<style is:global>
+  .pswp__custom-caption {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2rem);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: rgb(0 0 0 / 0.6);
+    color: white;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+</style>

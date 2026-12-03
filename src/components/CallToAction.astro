@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import ctaImage from '../assets/site/cta.webp';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Have a project in mind?' } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-stone-900 text-white">
+  <Image
+    src={ctaImage}
+    alt=""
+    widths={[640, 1280, 1800]}
+    width={1800}
+    quality={65}
+    sizes="100vw"
+    class="absolute inset-0 -z-10 size-full object-cover opacity-40"
+  />
+  <div class="container-page py-20 text-center sm:py-28">
+    <h2 class="mx-auto max-w-2xl text-4xl sm:text-5xl">{title}</h2>
+    <p class="mx-auto mt-4 max-w-xl text-lg text-white/80">
+      Call or email Sandy with any designs you have in mind or projects you want built.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href={`tel:${site.phone}`} class="btn-primary">Call {site.phone}</a>
+      <a href="/contact" class="btn-ghost">Send a message</a>
+    </div>
+  </div>
+</section>
