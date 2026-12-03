@@ -1,31 +1,43 @@
+import { z } from 'astro/zod';
+import rawSettings from './settings.json';
+
+// settings.json is edited through the CMS (/admin), so validate it to get a
+// clear build error if something is missing.
+const settingsSchema = z.object({
+  contact: z.object({
+    phone: z.string(),
+    email: z.string(),
+    location: z.string(),
+    serviceArea: z.string(),
+  }),
+  home: z.object({
+    headline: z.string(),
+    intro: z.string(),
+    servicesTitle: z.string(),
+    servicesIntro: z.string(),
+    aboutTitle: z.string(),
+    aboutText: z.string(),
+    highlights: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+  }),
+  testimonials: z.array(z.object({ quote: z.string(), name: z.string() })).default([]),
+});
+
+const settings = settingsSchema.parse(rawSettings);
+
 export const site = {
   name: 'Sandy Stoneworks',
   owner: 'Sandy Macdonald',
-  tagline: 'Stonemasonry that creates timeless additions to your home',
   description:
     'Sandy Stoneworks provides stonemasonry in Greater Victoria and Pender Island, BC: flagstone patios and pathways, stone walls, stairs, chimneys and masonry repairs.',
-  phone: '250-589-6513',
-  email: 'sandystoneworks@gmail.com',
-  location: 'Victoria, BC',
-  serviceArea: 'Greater Victoria and Pender Island',
+  ...settings.contact,
 };
+
+export const home = settings.home;
+export const testimonials = settings.testimonials;
 
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-];
-
-export const testimonials = [
-  {
-    quote:
-      'We are so happy with our experience working with Sandy. He did a beautiful job with building our dream patio. He was excellent with his communication, showing up on time and had high quality craftmanship. We would definitely hire him again! Thanks Sandy',
-    name: 'Dr Shannon Sarrasin',
-  },
-  {
-    quote:
-      'What doesn’t this guy do? As well as building beautiful rock walls and patios for us he also build us an amazing pond as a feature piece. Great communication, good pricing and all jobs quoted came in as quoted. Friendly and above all when we had questions about the work he returned (after the job was done) and answered them for us. Get this guy quick for any projects you have. As well he attended timber framing school and can build stand alone gorgeous stand alone structures. Cannot give more than 5 stars but every star was well earned!',
-    name: 'Alex Langran',
-  },
 ];

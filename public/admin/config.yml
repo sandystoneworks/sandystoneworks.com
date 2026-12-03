@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Site editor (Sveltia CMS), available at https://sandystoneworks.com/admin/
+# Docs: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  repo: sandystoneworks/sandystoneworks.com
+  branch: main
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}”'
+    update: 'Update {{collection}} “{{slug}}”'
+    delete: 'Delete {{collection}} “{{slug}}”'
+    uploadMedia: 'Upload “{{path}}”'
+    deleteMedia: 'Delete “{{path}}”'
+
+site_url: https://sandystoneworks.com
+display_url: https://sandystoneworks.com
+
+# Shared uploads (project photos are stored in each project's own folder instead).
+media_folder: /src/assets/uploads
+public_folder: /src/assets/uploads
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      # Shrink large phone/camera photos on upload. The site resizes them again for each screen size.
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2500
+          height: 2500
+
+output:
+  omit_empty_optional_fields: true
+
+editor:
+  preview: false
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: Portfolio projects. Each one gets its own page at sandystoneworks.com/portfolio/…
+    icon: photo_library
+    folder: src/content/projects
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    summary: '{{title}} · {{date | date("MMM YYYY")}}'
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - name: title
+        label: Project title
+        widget: string
+        hint: e.g. “Oak Bay Flagstone Patio”. This also becomes the page address.
+      - name: date
+        label: Date completed
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: Projects are listed newest first.
+      - name: location
+        label: Location
+        widget: string
+        required: false
+        hint: e.g. “Oak Bay, Victoria, BC” or “Pender Island, BC”
+      - name: summary
+        label: Short summary
+        widget: text
+        hint: One or two sentences. Shown at the top of the project page and in Google results.
+      - name: services
+        label: Services
+        widget: select
+        multiple: true
+        required: false
+        hint: Used for the filter buttons on the Portfolio page.
+        # Keep in sync with src/data/services.ts
+        options:
+          - { label: Flagstone Pathways, value: flagstone-pathways }
+          - { label: Flagstone Patios, value: flagstone-patios }
+          - { label: Drystack Walls, value: drystack-walls }
+          - { label: Retaining Walls, value: retaining-walls }
+          - { label: Stone Stairs, value: stone-stairs }
+          - { label: Stone Pillars, value: stone-pillars }
+          - { label: Exterior Stone, value: exterior-stone }
+          - { label: Chimneys, value: chimneys }
+          - { label: Masonry Repairs, value: masonry-repairs }
+      - name: photos
+        label: Photos
+        widget: image
+        multiple: true
+        hint: Add as many photos as you like (you can select several at once). Drag to change the order.
+      - name: cover
+        label: Cover photo
+        widget: image
+        required: false
+        hint: Shown on the Portfolio page and at the top of the project. If left empty, the first photo is used.
+      - name: body
+        label: Write-up
+        widget: richtext
+        required: false
+        hint: Describe the project, e.g. the stone used, challenges, what the client wanted.
+      - name: captions
+        label: Photo captions
+        label_singular: Caption
+        widget: list
+        required: false
+        collapsed: true
+        hint: Optional. Add a caption to any photo, e.g. “Before” or “Finished patio”.
+        summary: '{{fields.caption}}'
+        fields:
+          - { name: photo, label: Photo, widget: image }
+          - { name: caption, label: Caption, widget: string }
+      - name: featured
+        label: Show on home page
+        widget: boolean
+        default: false
+        required: false
+        hint: The home page shows up to 3 projects, featured ones first.
+      - name: draft
+        label: Hide from website (draft)
+        widget: boolean
+        default: false
+        required: false
+
+  - name: pages
+    label: Pages & settings
+    icon: settings
+    files:
+      - name: settings
+        label: Contact details & home page
+        file: src/data/settings.json
+        fields:
+          - name: contact
+            label: Contact details
+            widget: object
+            fields:
+              - { name: phone, label: Phone number, widget: string }
+              - { name: email, label: Email address, widget: string }
+              - { name: location, label: Based in, widget: string }
+              - { name: serviceArea, label: Service area, widget: string }
+          - name: home
+            label: Home page
+            widget: object
+            fields:
+              - { name: headline, label: Main headline, widget: string }
+              - { name: intro, label: Text under headline, widget: text }
+              - { name: servicesTitle, label: Services heading, widget: string }
+              - { name: servicesIntro, label: Services intro, widget: text }
+              - { name: aboutTitle, label: About section heading, widget: string }
+              - { name: aboutText, label: About section text, widget: text }
+              - name: highlights
+                label: Highlights (small boxes in the About section)
+                label_singular: Highlight
+                widget: list
+                summary: '{{fields.title}} {{fields.text}}'
+                fields:
+                  - { name: title, label: Big text, widget: string }
+                  - { name: text, label: Small text, widget: string }
+          - name: testimonials
+            label: Testimonials
+            label_singular: Testimonial
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { name: quote, label: Quote, widget: text }
+              - { name: name, label: Client name, widget: string }
+
+      - name: about
+        label: About page
+        file: src/content/pages/about.md
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: role, label: Role, widget: string }
+          - { name: heading, label: Heading, widget: string }
+          - { name: body, label: Story, widget: richtext }
+          - name: experience
+            label: Experience timeline
+            label_singular: Item
+            widget: list
+            summary: '{{fields.year}}: {{fields.text}}'
+            fields:
+              - { name: year, label: Year, widget: string }
+              - { name: text, label: Description, widget: string }

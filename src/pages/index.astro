@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CallToAction from '../components/CallToAction.astro';
 import { services } from '../data/services';
-import { site, testimonials } from '../data/site';
+import { home, site, testimonials } from '../data/site';
 import { getProjects } from '../lib/projects';
 import hero from '../assets/site/hero.webp';
 import logo from '../assets/site/logo-dog.webp';
@@ -38,12 +38,8 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
           <Image src={logo} alt="" width={240} class="h-auto w-20 shrink-0 sm:w-28" loading="eager" />
           <Image src={wordmark} alt={site.name} width={800} class="h-auto w-56 sm:w-96" loading="eager" />
         </div>
-        <h1 class="mt-8 text-4xl leading-[1.1] sm:text-6xl">
-          Stonework built to last for generations.
-        </h1>
-        <p class="mt-5 max-w-xl text-lg text-white/80">
-          Patios, pathways, walls, stairs and masonry repairs across {site.serviceArea}.
-        </p>
+        <h1 class="mt-8 text-4xl leading-[1.1] sm:text-6xl">{home.headline}</h1>
+        <p class="mt-5 max-w-xl text-lg text-white/80">{home.intro}</p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <a href="/portfolio" class="btn-primary">View our work</a>
           <a href="/contact" class="btn-ghost">Get a quote</a>
@@ -65,11 +61,8 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
     <div class="container-page">
       <div class="max-w-2xl">
         <p class="eyebrow">Services</p>
-        <h2 class="mt-3 text-4xl sm:text-5xl">What we build</h2>
-        <p class="mt-4 text-lg text-stone-600">
-          From a single flagstone path to a full backyard transformation, every job is built by hand with
-          natural stone.
-        </p>
+        <h2 class="mt-3 text-4xl sm:text-5xl">{home.servicesTitle}</h2>
+        <p class="mt-4 text-lg text-stone-600">{home.servicesIntro}</p>
       </div>
 
       <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -123,23 +116,14 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
       </div>
       <div>
         <p class="eyebrow">About Sandy</p>
-        <h2 class="mt-3 text-4xl sm:text-5xl">Heritage training, local craftsmanship</h2>
-        <p class="mt-6 text-lg leading-relaxed text-stone-700">
-          Sandy began as an apprentice stonemason restoring the Parliament Buildings in Ottawa, then went on
-          to restore the Empress Hotel and the BC Legislature. Today he brings that same care to homes across
-          {site.serviceArea}.
-        </p>
+        <h2 class="mt-3 text-4xl sm:text-5xl">{home.aboutTitle}</h2>
+        <p class="mt-6 text-lg leading-relaxed text-stone-700">{home.aboutText}</p>
         <ul class="mt-8 grid gap-4 sm:grid-cols-2">
           {
-            [
-              ['10+ years', 'of professional masonry'],
-              ['Insured', 'and WorkSafeBC covered'],
-              ['Heritage', 'restoration experience'],
-              ['Timber framing', 'pergolas, arbours & cabins'],
-            ].map(([big, small]) => (
+            home.highlights.map((item) => (
               <li class="rounded-lg border border-stone-200 bg-white p-4">
-                <p class="font-serif text-xl text-stone-900">{big}</p>
-                <p class="text-sm text-stone-600">{small}</p>
+                <p class="font-serif text-xl text-stone-900">{item.title}</p>
+                <p class="text-sm text-stone-600">{item.text}</p>
               </li>
             ))
           }
@@ -166,7 +150,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
   </section>
 
   <!-- Testimonials -->
-  <section class="bg-moss-700 py-20 text-white sm:py-28">
+  <section class="bg-moss-700 py-20 text-white sm:py-28" hidden={testimonials.length === 0}>
     <div class="container-page">
       <p class="eyebrow text-ochre-400">Kind words</p>
       <h2 class="mt-3 text-4xl sm:text-5xl">What clients say</h2>

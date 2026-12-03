@@ -1,8 +1,33 @@
 # Sandy Stoneworks website
 
-Built with [Astro](https://astro.build) and Tailwind CSS, hosted on Netlify.
+Built with [Astro](https://astro.build) and Tailwind CSS, hosted on Netlify. Content is edited
+through [Sveltia CMS](https://sveltiacms.app) at **https://sandystoneworks.com/admin/**.
 
-## Running it locally
+## Editing the website (no coding needed)
+
+1. Go to **https://sandystoneworks.com/admin/** on a computer or phone.
+2. Click **Sign In with GitHub**.
+3. Choose what to edit from the menu on the left:
+   - **Projects**: the portfolio.
+   - **Pages & settings**: contact details, home page text, testimonials and the About page.
+4. Click **Save** when you're done. The live website updates about 2 minutes later.
+
+### Adding a new project
+
+1. Open **Projects** and click **New Project**.
+2. Fill in the title, date, location and a short summary.
+3. Tick the **Services** it falls under. These power the filter buttons on the Portfolio page.
+4. Under **Photos**, click to upload. You can select many photos at once, and drag them to change the order.
+   Big photos straight from a phone or camera are fine: they are shrunk automatically.
+5. Optionally choose a **Cover photo**, write about the job in **Write-up**, add **Photo captions**,
+   or switch on **Show on home page**.
+6. Click **Save**.
+
+To hide a project without deleting it, switch on **Hide from website (draft)**.
+
+## For developers
+
+### Running it locally
 
 ```sh
 npm install      # first time only
@@ -10,14 +35,18 @@ npm run dev      # preview at http://localhost:4321
 npm run build    # production build into dist/
 ```
 
-## Adding a portfolio project
+The editor also works locally at http://localhost:4321/admin/index.html. Use **Work with Local
+Repository** (Chrome or Edge) to edit files on disk without signing in.
 
-1. Create a new folder in `src/content/projects/`. The folder name becomes the URL,
-   e.g. `src/content/projects/oak-bay-patio/` → `sandystoneworks.com/portfolio/oak-bay-patio`.
-2. Copy the photos into that folder (JPG, PNG, WebP or AVIF). Every photo is added to the
-   gallery automatically, sorted by file name, so name them `01.jpg`, `02.jpg`… to control order.
-   Full-size originals are fine: they are resized and compressed during the build.
-3. Add an `index.md` file in the folder:
+### How projects are stored
+
+Each project is a folder in `src/content/projects/`. The folder name becomes the URL, e.g.
+`oak-bay-patio/` → `/portfolio/oak-bay-patio`. Inside each folder:
+
+- **`index.md`**: the project's details at the top (the "front matter") and the write-up below.
+- **The photos**, stored next to `index.md`.
+
+The front matter is validated by the schema in `src/content.config.ts`.
 
 ```md
 ---
@@ -26,37 +55,50 @@ date: 2025-07-15
 location: Oak Bay, Victoria, BC
 summary: One or two sentences shown on the project page and in search results.
 services: [flagstone-patios, retaining-walls]
-cover: ./05.jpg        # optional, defaults to the first photo
-featured: true         # optional, show on the home page
-draft: true            # optional, hide from the live site
-captions:              # optional
-  01.jpg: Before
-  05.jpg: Finished patio at sunset
+photos:              # gallery order; if omitted, every image in the folder is shown by file name
+  - 01.webp
+  - 02.webp
+cover: 02.webp       # optional, defaults to the first photo
+featured: true       # optional
+draft: false         # optional
+captions:            # optional
+  - photo: 01.webp
+    caption: Before
 ---
 
-Write about the project here. Normal paragraphs, **bold**, lists and
-## headings all work.
+Write-up in Markdown.
 ```
 
-Allowed `services` values (from `src/data/services.ts`): `flagstone-pathways`,
-`flagstone-patios`, `drystack-walls`, `retaining-walls`, `stone-stairs`, `stone-pillars`,
-`exterior-stone`, `chimneys`, `masonry-repairs`.
+Service values are defined in `src/data/services.ts`. If you add or rename a service, update
+the `options` list in `public/admin/config.yml` too.
 
-Projects are listed newest first by `date`.
-
-## Where things live
+### Where things live
 
 | What | File |
 | --- | --- |
-| Phone, email, testimonials | `src/data/site.ts` |
+| Contact details, home page text, testimonials | `src/data/settings.json` (editable in the CMS) |
+| About page text | `src/content/pages/about.md` (editable in the CMS) |
+| CMS configuration | `public/admin/config.yml` |
 | Services list and images | `src/data/services.ts`, `src/assets/services/` |
-| Home / About / Contact pages | `src/pages/` |
+| Page layouts | `src/pages/`, `src/components/` |
 | Colours and fonts | `src/styles/global.css` |
 | Site photos (hero, about) | `src/assets/site/` |
 | Old URL redirects | `netlify.toml` |
 
-## Deploying
+### Deploying
 
-Pushing to the connected Git repository triggers a Netlify build automatically.
-Contact form submissions appear in the Netlify dashboard under **Forms**; set up email
-notifications there (Forms → Form notifications).
+Every commit to `main` triggers a Netlify build, including saves made in the CMS.
+Contact form submissions appear in the Netlify dashboard under **Forms**.
+
+### CMS sign-in setup (one time)
+
+The CMS signs in with GitHub, using Netlify as the OAuth provider:
+
+1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New OAuth App**.
+   (For the `sandystoneworks` organization, use the organization's Settings instead.)
+   - Homepage URL: `https://sandystoneworks.com`
+   - Authorization callback URL: `https://api.netlify.com/auth/done`
+2. Copy the **Client ID**, then generate and copy a **Client Secret**.
+3. In Netlify, open the project and go to **Project configuration → Security → OAuth →
+   Install provider → GitHub**, and paste both values.
+4. Give each editor's GitHub account **Write** access to the repository.

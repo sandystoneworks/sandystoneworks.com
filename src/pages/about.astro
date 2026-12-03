@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import CallToAction from '../components/CallToAction.astro';
@@ -7,6 +8,11 @@ import heroImage from '../assets/site/about-kneeling.webp';
 import portrait from '../assets/site/about-portrait.webp';
 import saw from '../assets/site/about-saw.webp';
 import mixer from '../assets/site/about-mixer.webp';
+
+const about = await getEntry('pages', 'about');
+if (!about) throw new Error('Missing src/content/pages/about.md');
+const { Content } = await render(about);
+const { name, role, heading, experience } = about.data;
 ---
 
 <Layout
@@ -16,8 +22,8 @@ import mixer from '../assets/site/about-mixer.webp';
   overlayHeader
 >
   <PageHero
-    eyebrow="Owner / Stonemason"
-    title="Sandy Macdonald"
+    eyebrow={role}
+    title={name}
     image={heroImage}
     alt="Sandy Macdonald, kneeling on an in-progress slate patio adjusting a stone"
     position="center 40%"
@@ -37,35 +43,23 @@ import mixer from '../assets/site/about-mixer.webp';
       </div>
 
       <div class="prose prose-lg prose-stone max-w-none prose-headings:font-serif">
-        <h2>Keeping traditional crafts alive</h2>
-        <p>
-          I began my building journey in 2012 as an apprentice stonemason restoring the Parliament Buildings in
-          Ottawa, Ontario. Working on a building, which was originally completed in 1865, gave me insight into
-          the incredible craftsmanship and strength masonry achieves.
-        </p>
-        <p>
-          I moved to Victoria, BC in 2015 where I continued working to restore masonry on historic buildings
-          including the Empress Hotel and the Legislative Assembly Building. At this time I also began working
-          residentially and worked on builds from the ground up, solidifying new spaces with the strength of
-          stone.
-        </p>
-        <p>
-          In 2017 I attended the Island School of Building Arts on Gabriola Island, BC where I learnt the craft
-          of traditional timber framing. Since then I have built pergolas, arbours and cabins using traditional
-          mortise and tenon joinery.
-        </p>
-        <p>
-          I have always loved building and I am driven to keeping these crafts alive in Victoria, and Pender
-          Island, BC, where I reside with my family.
-        </p>
+        <h2>{heading}</h2>
+        <Content />
 
-        <h3>Experience</h3>
-        <ul>
-          <li><strong>2012</strong>: Apprentice stonemason, Parliament Buildings restoration, Ottawa</li>
-          <li><strong>2015</strong>: Heritage restoration in Victoria, including the Empress Hotel and BC Legislature</li>
-          <li><strong>2017</strong>: Traditional timber framing, Island School of Building Arts</li>
-          <li><strong>Today</strong>: Insured and WorkSafeBC-covered residential stonework</li>
-        </ul>
+        {
+          experience.length > 0 && (
+            <>
+              <h3>Experience</h3>
+              <ul>
+                {experience.map((item) => (
+                  <li>
+                    <strong>{item.year}</strong>: {item.text}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
 
         <div class="not-prose mt-10 grid grid-cols-2 gap-4">
           <Image

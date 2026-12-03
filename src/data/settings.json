@@ -1,0 +1,32 @@
+{
+  "contact": {
+    "phone": "250-589-6513",
+    "email": "sandystoneworks@gmail.com",
+    "location": "Victoria, BC",
+    "serviceArea": "Greater Victoria and Pender Island"
+  },
+  "home": {
+    "headline": "Stonework built to last for generations.",
+    "intro": "Patios, pathways, walls, stairs and masonry repairs across Greater Victoria and Pender Island.",
+    "servicesTitle": "What we build",
+    "servicesIntro": "From a single flagstone path to a full backyard transformation, every job is built by hand with natural stone.",
+    "aboutTitle": "Heritage training, local craftsmanship",
+    "aboutText": "Sandy began as an apprentice stonemason restoring the Parliament Buildings in Ottawa, then went on to restore the Empress Hotel and the BC Legislature. Today he brings that same care to homes across Greater Victoria and Pender Island.",
+    "highlights": [
+      { "title": "10+ years", "text": "of professional masonry" },
+      { "title": "Insured", "text": "and WorkSafeBC covered" },
+      { "title": "Heritage", "text": "restoration experience" },
+      { "title": "Timber framing", "text": "pergolas, arbours & cabins" }
+    ]
+  },
+  "testimonials": [
+    {
+      "quote": "We are so happy with our experience working with Sandy. He did a beautiful job with building our dream patio. He was excellent with his communication, showing up on time and had high quality craftmanship. We would definitely hire him again! Thanks Sandy",
+      "name": "Dr Shannon Sarrasin"
+    },
+    {
+      "quote": "What doesn’t this guy do? As well as building beautiful rock walls and patios for us he also build us an amazing pond as a feature piece. Great communication, good pricing and all jobs quoted came in as quoted. Friendly and above all when we had questions about the work he returned (after the job was done) and answered them for us. Get this guy quick for any projects you have. As well he attended timber framing school and can build stand alone gorgeous stand alone structures. Cannot give more than 5 stars but every star was well earned!",
+      "name": "Alex Langran"
+    }
+  ]
+}

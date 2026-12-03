@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { serviceSlugs } from './data/services';
 
 // Each project lives in its own folder: src/content/projects/<url-name>/index.md
-// Every image in that folder is added to the project's gallery automatically.
+// Projects are usually edited through the CMS at /admin (see public/admin/config.yml).
 const projects = defineCollection({
   loader: glob({
     base: './src/content/projects',
@@ -18,15 +18,24 @@ const projects = defineCollection({
       location: z.string().optional(),
       summary: z.string(),
       services: z.array(z.enum(serviceSlugs)).default([]),
-      // Optional: defaults to the first photo in the folder.
+      // Gallery photos in display order. If empty, every image in the folder is shown.
+      photos: z.array(image()).default([]),
+      // Optional: defaults to the first photo.
       cover: image().optional(),
-      // Optional: show on the home page.
       featured: z.boolean().default(false),
-      // Optional: hide from the live site while still visible in `npm run dev`.
       draft: z.boolean().default(false),
-      // Optional: captions keyed by file name, e.g. { "03.webp": "Before" }.
-      captions: z.record(z.string(), z.string()).default({}),
+      captions: z.array(z.object({ photo: image(), caption: z.string() })).default([]),
     }),
 });
 
-export const collections = { projects };
+const pages = defineCollection({
+  loader: glob({ base: './src/content/pages', pattern: '*.md' }),
+  schema: z.object({
+    name: z.string(),
+    role: z.string(),
+    heading: z.string(),
+    experience: z.array(z.object({ year: z.coerce.string(), text: z.string() })).default([]),
+  }),
+});
+
+export const collections = { projects, pages };

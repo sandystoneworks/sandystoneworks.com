@@ -9,7 +9,6 @@ const photoModules = import.meta.glob<ImageMetadata>(
 );
 
 export interface Photo {
-  file: string;
   image: ImageMetadata;
   caption?: string;
 }
@@ -22,16 +21,23 @@ export async function getProjects(): Promise<Project[]> {
   return projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-/** Every photo in a project's folder, sorted by file name. */
-export function getPhotos(project: Project): Photo[] {
+/** Every image file in the project's folder, sorted by file name. */
+function getFolderImages(project: Project): ImageMetadata[] {
   const prefix = `/src/content/projects/${project.id}/`;
   return Object.entries(photoModules)
     .filter(([path]) => path.startsWith(prefix))
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([path, image]) => {
-      const file = path.slice(prefix.length);
-      return { file, image, caption: project.data.captions[file] };
-    });
+    .map(([, image]) => image);
+}
+
+/** Gallery photos: the `photos` list if set, otherwise every image in the folder. */
+export function getPhotos(project: Project): Photo[] {
+  const { photos, captions } = project.data;
+  const images = photos.length > 0 ? photos : getFolderImages(project);
+  return images.map((image) => ({
+    image,
+    caption: captions.find((c) => c.photo.src === image.src)?.caption,
+  }));
 }
 
 export function getCover(project: Project): ImageMetadata {

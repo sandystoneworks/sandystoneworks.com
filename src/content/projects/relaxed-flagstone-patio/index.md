@@ -4,7 +4,19 @@ date: 2024-06-05
 location: Greater Victoria, BC
 summary: A curved flagstone patio set into the hillside, wrapped by a low stone wall and finished with a fire pit.
 services: [flagstone-patios, retaining-walls]
-cover: ./02.webp
+photos:
+  - 01.webp
+  - 02.webp
+  - 03.webp
+  - 04.webp
+  - 05.webp
+  - 06.webp
+  - 07.webp
+  - 08.webp
+  - 09.webp
+  - 10.webp
+  - 11.webp
+cover: 02.webp
 featured: true
 ---
 
