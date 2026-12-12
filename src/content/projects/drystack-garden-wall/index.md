@@ -2,8 +2,10 @@
 title: Drystack Garden Wall
 date: 2024-10-09
 location: Greater Victoria, BC
-summary: A curving drystack stone wall built to raise and define a woodland garden bed.
-services: [drystack-walls, retaining-walls]
+summary: A curving drystack stone wall built for the Horticultural Centre of the Pacific that raises and adds definition to the garden bed. Built with local blast rock.
+services:
+  - drystack-walls
+  - retaining-walls
 photos:
   - 01.webp
   - 02.webp
@@ -14,6 +16,11 @@ photos:
   - 07.webp
   - 08.webp
 featured: true
+draft: false
 ---
 
-A drystack stone wall laid without mortar, following the natural curve of the garden. The wall raises the planting bed and gives the garden a clean edge that will weather in beautifully over time.
+The beds around the Douglas Fir, nestled in the corner of the gardens, were experiencing some erosion. I sourced some local blast rock and laid this dry stack wall, following the natural contour.
+
+I chose dry stack to plan for potential future movement of the wall due to growing tree roots.
+
+I chose the biggest stones I could manage, and placed them to create a rustic, smooth, curved garden wall.
