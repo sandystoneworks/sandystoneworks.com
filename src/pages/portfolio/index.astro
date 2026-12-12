@@ -16,15 +16,17 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
   description="Recent stonework projects by Sandy Stoneworks: flagstone patios, pathways, drystack walls, stone stairs and more in Victoria and Pender Island, BC."
   overlayHeader
 >
-  <PageHero eyebrow="Portfolio" title="Our work" image={heroImage}>
-    <p class="mt-4 max-w-xl text-lg text-white/80">
-      A selection of patios, pathways, walls and stairs built across Greater Victoria and Pender Island.
-    </p>
+  <PageHero title="Portfolio" image={heroImage}>
   </PageHero>
 
   <section class="py-14 sm:py-20">
     <div class="container-page">
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by service" data-filters>
+      <div
+        class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        role="group"
+        aria-label="Filter projects by service"
+        data-filters
+      >
         <button type="button" data-filter="" aria-pressed="true" class="filter-chip">All projects</button>
         {
           usedServices.map((s) => (
@@ -51,7 +53,7 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
   @reference "../../styles/global.css";
 
   .filter-chip {
-    @apply cursor-pointer rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-500;
+    @apply shrink-0 cursor-pointer snap-start whitespace-nowrap rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-500;
   }
   .filter-chip[aria-pressed='true'] {
     @apply border-stone-900 bg-stone-900 text-white;
@@ -86,4 +88,10 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
   }
 
   apply(new URLSearchParams(location.search).get('service') ?? '');
+
+  const filters = document.querySelector<HTMLElement>('[data-filters]')!;
+  const active = filters.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (active) {
+    filters.scrollLeft += active.getBoundingClientRect().left - filters.getBoundingClientRect().left - 20;
+  }
 </script>

@@ -4,6 +4,8 @@ import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import CallToAction from '../components/CallToAction.astro';
+import { services } from '../data/services';
+import { home } from '../data/site';
 import heroImage from '../assets/site/about-kneeling.webp';
 import portrait from '../assets/site/about-portrait.webp';
 import saw from '../assets/site/about-saw.webp';
@@ -12,25 +14,69 @@ import mixer from '../assets/site/about-mixer.webp';
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing src/content/pages/about.md');
 const { Content } = await render(about);
-const { name, role, heading, experience } = about.data;
+const { name, role, heading } = about.data;
 ---
 
 <Layout
-  title="About Sandy"
-  description="Sandy Macdonald is a heritage-trained stonemason and timber framer based in Victoria and Pender Island, BC."
+  title="About"
+  description="Sandy Stoneworks is a company offering stonework and timber framing in Victoria and Pender Island."
   image={portrait}
   overlayHeader
 >
   <PageHero
-    eyebrow={role}
-    title={name}
+    title="About"
     image={heroImage}
     alt="Sandy Macdonald, kneeling on an in-progress slate patio adjusting a stone"
     position="center 40%"
   />
 
+  <section id="services" class="scroll-mt-16 pt-16 sm:pt-24">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 class="text-4xl sm:text-5xl">{home.servicesTitle}</h2>
+        {home.servicesIntro && <p class="mt-4 text-lg text-stone-600">{home.servicesIntro}</p>}
+      </div>
+
+      <div class="@container mt-12 -mx-5 sm:-mx-8">
+        <ul
+          class="grid snap-x snap-mandatory auto-cols-[80cqw] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain scroll-pl-[10cqw] pr-[10cqw] pb-4 pl-5 sm:auto-cols-[calc((80cqw-1.25rem)/2)] sm:gap-5 sm:pl-8 lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
+          aria-label="Services"
+        >
+          {
+            services.map((service) => (
+              <li class="snap-start">
+                <a
+                  href={`/portfolio?service=${service.slug}`}
+                  class="group relative block overflow-hidden rounded-xl bg-stone-900"
+                >
+                  <Image
+                    src={service.image}
+                    alt={service.alt}
+                    widths={[320, 480, 640, 960]}
+                    width={960}
+                    sizes="(min-width: 1280px) 340px, (min-width: 1024px) 27vw, (min-width: 640px) 40vw, 80vw"
+                    class="aspect-square w-full object-cover opacity-90 transition duration-700 group-hover:scale-105 group-hover:opacity-100 sm:aspect-[4/3]"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
+                  <h3 class="absolute inset-x-0 bottom-0 p-4 text-lg text-white sm:p-6 sm:text-2xl">
+                    {service.name}
+                  </h3>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="py-16 sm:py-24">
-    <div class="container-page grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 class="text-4xl sm:text-5xl">{home.aboutTitle}</h2>
+      </div>
+    </div>
+    <div class="container-page mt-12 grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
       <div class="lg:sticky lg:top-28 lg:self-start">
         <Image
           src={portrait}
@@ -45,21 +91,6 @@ const { name, role, heading, experience } = about.data;
       <div class="prose prose-lg prose-stone max-w-none prose-headings:font-serif">
         <h2>{heading}</h2>
         <Content />
-
-        {
-          experience.length > 0 && (
-            <>
-              <h3>Experience</h3>
-              <ul>
-                {experience.map((item) => (
-                  <li>
-                    <strong>{item.year}</strong>: {item.text}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )
-        }
 
         <div class="not-prose mt-10 grid grid-cols-2 gap-4">
           <Image

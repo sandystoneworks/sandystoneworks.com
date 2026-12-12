@@ -1,16 +1,8 @@
 ---
-name: Sandy Macdonald
-role: Owner / Stonemason
-heading: Keeping traditional crafts alive
+name: Who we are, what we do
+role: About
+heading: Sandy Macdonald
 experience:
-  - year: '2012'
-    text: Apprentice stonemason, Parliament Buildings restoration, Ottawa
-  - year: '2015'
-    text: Heritage restoration in Victoria, including the Empress Hotel and BC Legislature
-  - year: '2017'
-    text: Traditional timber framing, Island School of Building Arts
-  - year: Today
-    text: Insured and WorkSafeBC-covered residential stonework
 ---
 
 I began my building journey in 2012 as an apprentice stonemason restoring the Parliament Buildings in Ottawa, Ontario. Working on a building, which was originally completed in 1865, gave me insight into the incredible craftsmanship and strength masonry achieves.

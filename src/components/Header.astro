@@ -22,8 +22,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 >
   <div class="container-page flex h-16 items-center justify-between sm:h-20">
     <a href="/" class="flex items-center gap-3" aria-label={`${site.name} home`}>
-      <Image src={hammer} alt="" width={56} class="h-auto w-10 sm:w-12" loading="eager" />
-      <span class="font-serif text-lg font-semibold tracking-wide sm:text-xl">{site.name}</span>
+      <Image src={hammer} alt="" width={56} class="h-auto w-12 sm:w-12" loading="eager" />
+      <!--<span class="font-serif text-lg font-semibold tracking-wide sm:text-xl">{site.name}</span>-->
     </a>
 
     <nav aria-label="Main" class="hidden md:block">
@@ -34,7 +34,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
               <a
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                class="relative py-2 text-white/80 transition hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:scale-x-0 after:bg-ochre-400 after:transition aria-[current=page]:after:scale-x-100 hover:after:scale-x-100"
+                class="relative py-2 text-white/80 transition hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:scale-x-0 after:bg-lakeview-400 after:transition aria-[current=page]:after:scale-x-100 hover:after:scale-x-100"
               >
                 {item.label}
               </a>
@@ -70,7 +70,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             <a
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
-              class="block rounded px-2 py-3 text-white/85 aria-[current=page]:text-ochre-400"
+              class="block rounded px-2 py-3 text-white/85 aria-[current=page]:text-lakeview-400"
             >
               {item.label}
             </a>

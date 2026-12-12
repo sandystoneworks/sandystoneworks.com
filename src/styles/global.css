@@ -2,28 +2,28 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
 
   /* Warm, stone-inspired palette */
-  --color-stone-50: #f7f5f1;
-  --color-stone-100: #eeeae3;
-  --color-stone-200: #ddd6ca;
-  --color-stone-300: #c4b9a8;
-  --color-stone-400: #a39683;
-  --color-stone-500: #857866;
-  --color-stone-600: #6a5f50;
-  --color-stone-700: #514940;
-  --color-stone-800: #36312b;
-  --color-stone-900: #221f1b;
-  --color-stone-950: #151310;
+  --color-stone-50: #f4f5ff;
+  --color-stone-100: #e5e5ef;
+  --color-stone-200: #d7d7e1;
+  --color-stone-300: #b9bac2;
+  --color-stone-400: #a0a1a8;
+  --color-stone-500: #89898f;
+  --color-stone-600: #77777c;
+  --color-stone-700: #535357;
+  --color-stone-800: #424244;
+  --color-stone-900: #242426;
+  --color-stone-950: #0b0b0b;
 
-  --color-moss-500: #66734f;
-  --color-moss-600: #525d3f;
-  --color-moss-700: #414a33;
+  --color-moss-500: #718e1a;
+  --color-moss-600: #475912;
+  --color-moss-700: #2d390d;
 
-  --color-ochre-400: #d29a5c;
-  --color-ochre-500: #b97f3f;
+  --color-lakeview-400: #6cb5fa;
+  --color-lakeview-500: #4674a0;
 }
 
 @layer base {
@@ -39,7 +39,7 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ochre-500;
+    @apply outline-2 outline-offset-2 outline-lakeview-500;
   }
 }
 
@@ -47,16 +47,12 @@
   @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
 }
 
-@utility eyebrow {
-  @apply text-xs font-semibold tracking-[0.2em] uppercase text-ochre-500;
-}
-
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
 }
 
 @utility btn-primary {
-  @apply btn bg-ochre-500 text-white hover:bg-ochre-400;
+  @apply btn bg-lakeview-500 text-white hover:bg-lakeview-400;
 }
 
 @utility btn-ghost {

@@ -30,9 +30,6 @@ const photoCount = getPhotos(project).length;
     />
     <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent"></div>
     <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-      <p class="text-xs font-medium tracking-wider text-ochre-400 uppercase">
-        {services.slice(0, 2).map(serviceName).join(' · ')}
-      </p>
       <h3 class="mt-1 text-2xl">{title}</h3>
       <p class="mt-1 text-sm text-white/75">
         {location}{location && ' · '}{photoCount} photos
