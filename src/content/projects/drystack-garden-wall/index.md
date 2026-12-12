@@ -1,5 +1,6 @@
 ---
 title: Drystack Garden Wall
+bannerCrop: lower
 date: 2024-10-09
 location: Greater Victoria, BC
 summary: A curving drystack stone wall built for the Horticultural Centre of the Pacific that raises and adds definition to the garden bed. Built with local blast rock.
