@@ -5,7 +5,7 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import CallToAction from '../components/CallToAction.astro';
 import { services } from '../data/services';
-import heroImage from '../assets/site/about-kneeling.webp';
+import heroImage from '../assets/site/about-banner.webp';
 import portrait from '../assets/site/about-portrait.webp';
 import saw from '../assets/site/about-saw.webp';
 import mixer from '../assets/site/about-mixer.webp';
@@ -26,10 +26,10 @@ const { servicesHeading, servicesIntro, introHeading, bioHeading } = about.data;
     title="About"
     image={heroImage}
     alt="Sandy Macdonald, kneeling on an in-progress slate patio adjusting a stone"
-    position="center 40%"
+    position="center 54%"
   />
 
-  <section id="services" class="scroll-mt-16 pt-16 sm:pt-24">
+  <section id="services" class="scroll-mt-16 py-20 sm:py-28 pt-16 sm:pt-24">
     <div class="container-page">
       <div class="max-w-2xl">
         <h2 class="text-4xl sm:text-5xl">{servicesHeading}</h2>

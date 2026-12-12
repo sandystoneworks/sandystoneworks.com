@@ -5,7 +5,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { services } from '../../data/services';
 import { getProjects } from '../../lib/projects';
-import heroImage from '../../assets/site/cta.webp';
+import heroImage from '../../assets/site/portfolio-banner.webp';
 
 const projects = await getProjects();
 const usedServices = services.filter((s) => projects.some((p) => p.data.services.includes(s.slug)));
