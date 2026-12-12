@@ -22,6 +22,8 @@ const projects = defineCollection({
       photos: z.array(image()).default([]),
       // Optional: defaults to the first photo.
       cover: image().optional(),
+      // Which part of the cover photo the project page banner keeps in view.
+      bannerCrop: z.enum(['top', 'upper', 'center', 'lower', 'bottom']).default('center'),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       captions: z.array(z.object({ photo: image(), caption: z.string() })).default([]),

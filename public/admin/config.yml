@@ -103,6 +103,18 @@ collections:
         widget: image
         required: false
         hint: Shown on the Portfolio page and at the top of the project. If left empty, the first photo is used.
+      - name: bannerCrop
+        label: Banner crop
+        widget: select
+        required: false
+        default: center
+        hint: The banner at the top of the project page is a wide strip, so the cover photo gets trimmed. Choose which part of the photo to keep in view.
+        options:
+          - { label: Top, value: top }
+          - { label: Upper middle, value: upper }
+          - { label: Centre, value: center }
+          - { label: Lower middle, value: lower }
+          - { label: Bottom, value: bottom }
       - name: body
         label: Write-up
         widget: richtext
