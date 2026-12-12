@@ -13,11 +13,6 @@ const settingsSchema = z.object({
   home: z.object({
     headline: z.string(),
     intro: z.string(),
-    servicesTitle: z.string(),
-    servicesIntro: z.string(),
-    aboutTitle: z.string(),
-    aboutText: z.string(),
-    highlights: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
   }),
   testimonials: z.array(z.object({ quote: z.string(), name: z.string() })).default([]),
 });

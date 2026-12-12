@@ -31,10 +31,10 @@ const projects = defineCollection({
 const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '*.md' }),
   schema: z.object({
-    name: z.string(),
-    role: z.string(),
-    heading: z.string(),
-    experience: z.array(z.object({ year: z.coerce.string(), text: z.string() })).default([]),
+    servicesHeading: z.string(),
+    servicesIntro: z.string().optional(),
+    introHeading: z.string(),
+    bioHeading: z.string(),
   }),
 });
 

@@ -1,8 +1,7 @@
 ---
-name: Who we are, what we do
-role: About
-heading: Sandy Macdonald
-experience:
+servicesHeading: Services
+introHeading: Who we are
+bioHeading: Sandy Macdonald
 ---
 
 I began my building journey in 2012 as an apprentice stonemason restoring the Parliament Buildings in Ottawa, Ontario. Working on a building, which was originally completed in 1865, gave me insight into the incredible craftsmanship and strength masonry achieves.

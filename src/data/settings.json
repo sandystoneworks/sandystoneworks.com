@@ -7,16 +7,7 @@
   },
   "home": {
     "headline": "Built with raw materials. Inspired by natural beauty.",
-    "intro": "Providing Stonemasonry and Timber Framing to Greater Victoria and Pender Island.",
-    "servicesTitle": "Services",
-    "servicesIntro": "",
-    "aboutTitle": "Who we are",
-    "aboutText": "Sandy began as an apprentice stonemason restoring the Parliament Buildings in Ottawa, then went on to restore the Empress Hotel and the BC Legislature. Today he brings that same care to homes across Greater Victoria and Pender Island.",
-    "highlights": [
-      { "title": "10+ years", "text": "of professional stone masonry" },
-      { "title": "Insured", "text": "and covered by WorkSafeBC" },
-      { "title": "Timber framing", "text": "pergolas, arbours & cabins" }
-    ]
+    "intro": "Providing Stonemasonry and Timber Framing to Greater Victoria and Pender Island."
   },
   "testimonials": [
     {
