@@ -2,7 +2,7 @@
 title: Back Steps on Bedrock
 date: 2024-08-16
 location: Cadboro Bay, BC
-summary: Tight fitting local granite walls with a slate flagstone landing and stair treads. This was built to replace an old rotting part of the deck.
+summary: Tight fitting local granite walls with also local San Juan slate flagstone landing and stair treads. This was built to replace an old rotting part of the deck.
 services:
   - stone-stairs
   - exterior-stone
