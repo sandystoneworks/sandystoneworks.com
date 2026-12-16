@@ -120,3 +120,4 @@ The CMS signs in with GitHub, using Netlify as the OAuth provider:
 3. In Netlify, open the project and go to **Project configuration → Security → OAuth →
    Install provider → GitHub**, and paste both values.
 4. Give each editor's GitHub account **Write** access to the repository.
+
