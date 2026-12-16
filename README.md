@@ -10,7 +10,13 @@ through [Sveltia CMS](https://sveltiacms.app) at **https://sandystoneworks.com/a
 3. Choose what to edit from the menu on the left:
    - **Projects**: the portfolio.
    - **Pages & settings**: contact details, home page text, testimonials and the About page.
-4. Click **Save** when you're done. The live website updates about 2 minutes later.
+4. Click **Save** to create or update a draft. The live website stays as it is.
+5. When **Checking for Preview** changes to **View Preview**, open the link.
+   For contact details, follow **Contact** from the preview home page.
+   Make changes and save again as often as needed. Return to saved work under **Drafts**.
+6. Click **Publish Entry** once you're happy. Only that entry goes live after Netlify finishes building.
+   Each publication uses a production deploy. If you're preparing several projects for one
+   release, leave them in **Drafts** and send the project names to the site maintainer.
 
 ### Adding a new project
 
@@ -21,9 +27,11 @@ through [Sveltia CMS](https://sveltiacms.app) at **https://sandystoneworks.com/a
    Big photos straight from a phone or camera are fine: they are shrunk automatically.
 5. Optionally choose a **Cover photo**, write about the job in **Write-up**, add **Photo captions**,
    or switch on **Show on home page**.
-6. Click **Save**.
+6. Click **Save**, then **View Preview** and **Publish Entry** as above.
 
-To hide a project without deleting it, switch on **Hide from website (draft)**.
+Leave **Hide from portfolio** off while drafting. Turning it on removes the project page
+from the preview, so check the preview's Portfolio listing instead. Publish to take the page offline.
+Upload photos inside the project form; standalone Asset Library changes can go straight to production.
 
 ## For developers
 
@@ -87,7 +95,17 @@ the `options` list in `public/admin/config.yml` too.
 
 ### Deploying
 
-Every commit to `main` triggers a Netlify build, including saves made in the CMS.
+Sveltia's [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) saves each entry
+to its own GitHub pull request. Keep Netlify Deploy Previews enabled for pull requests
+targeting `main`. **Publish Entry** merges the PR into `main` for a production build.
+GitHub sign-in needs permission to create and merge pull requests. Local repository mode
+writes files directly and doesn't exercise this workflow.
+
+For a one-off batch, pause editing, create a release branch from current `main` and merge
+the approved draft branches into it with merge commits. Review the combined Netlify preview
+on a release PR, then merge that PR into `main` **without squashing or rebasing** to retain
+the draft commit history. Confirm the original PRs are closed and the CMS drafts have cleared.
+
 Contact form submissions appear in the Netlify dashboard under **Forms**.
 
 ### CMS sign-in setup (one time)

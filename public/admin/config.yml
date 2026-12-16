@@ -13,6 +13,9 @@ backend:
     uploadMedia: 'Upload “{{path}}”'
     deleteMedia: 'Delete “{{path}}”'
 
+# Save to a per-entry pull request. Only Publish Entry merges it into main.
+publish_mode: preview
+
 site_url: https://sandystoneworks.com
 display_url: https://sandystoneworks.com
 
@@ -36,6 +39,7 @@ output:
   omit_empty_optional_fields: true
 
 editor:
+  # Only hides the inline pane; Netlify previews open in a separate tab.
   preview: false
 
 collections:
@@ -46,6 +50,7 @@ collections:
     icon: photo_library
     folder: src/content/projects
     path: '{{slug}}/index'
+    preview_path: '/portfolio/{{dirname}}/'
     media_folder: ''
     public_folder: ''
     create: true
@@ -138,7 +143,8 @@ collections:
         required: false
         hint: The home page shows up to 3 projects, featured ones first.
       - name: draft
-        label: Hide from website (draft)
+        label: Hide from portfolio
+        hint: Leave off to preview the project. Turning this on removes the page from the preview and, once published, from the live site too.
         widget: boolean
         default: false
         required: false
@@ -150,6 +156,7 @@ collections:
       - name: settings
         label: Home page & contact details
         file: src/data/settings.json
+        preview_path: '/'
         fields:
           - name: home
             label: Home page
@@ -179,6 +186,7 @@ collections:
       - name: about
         label: About page
         file: src/content/pages/about.md
+        preview_path: '/about/'
         fields:
           - { name: servicesHeading, label: Services heading, widget: string }
           - { name: servicesIntro, label: Services intro, widget: text, required: false, hint: Optional. Shown under the Services heading. }
