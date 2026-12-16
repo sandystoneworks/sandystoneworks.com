@@ -1,11 +1,11 @@
 # Sandy Stoneworks website
 
 Built with [Astro](https://astro.build) and Tailwind CSS, hosted on Netlify. Content is edited
-through [Sveltia CMS](https://sveltiacms.app) at **https://sandystoneworks.com/admin/**.
+through [Sveltia CMS](https://sveltiacms.app).
 
 ## Editing the website (no coding needed)
 
-1. Go to **https://sandystoneworks.com/admin/** on a computer or phone.
+1. Go to **https://sandystoneworks-com.netlify.app/admin/** on a computer or phone.
 2. Click **Sign In with GitHub**.
 3. Choose what to edit from the menu on the left:
    - **Projects**: the portfolio.
@@ -94,6 +94,9 @@ the `options` list in `public/admin/config.yml` too.
 | Old URL redirects | `netlify.toml` |
 
 ### Deploying
+
+When the custom domain points to Netlify, update `site_url` and `display_url` in
+`public/admin/config.yml` and the editor link above.
 
 Sveltia's [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) saves each entry
 to its own GitHub pull request. Keep Netlify Deploy Previews enabled for pull requests

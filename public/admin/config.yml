@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
-# Site editor (Sveltia CMS), available at https://sandystoneworks.com/admin/
+# Site editor (Sveltia CMS), available at /admin/
 # Docs: https://sveltiacms.app/docs
 
 backend:
@@ -16,8 +16,9 @@ backend:
 # Save to a per-entry pull request. Only Publish Entry merges it into main.
 publish_mode: preview
 
-site_url: https://sandystoneworks.com
-display_url: https://sandystoneworks.com
+# Switch both URLs to the custom domain once it points to Netlify.
+site_url: https://sandystoneworks-com.netlify.app
+display_url: https://sandystoneworks-com.netlify.app
 
 # Shared uploads (project photos are stored in each project's own folder instead).
 media_folder: /src/assets/uploads
@@ -46,7 +47,7 @@ collections:
   - name: projects
     label: Projects
     label_singular: Project
-    description: Portfolio projects. Each one gets its own page at sandystoneworks.com/portfolio/…
+    description: Portfolio projects. Each one gets its own page under /portfolio/.
     icon: photo_library
     folder: src/content/projects
     path: '{{slug}}/index'
