@@ -65,13 +65,14 @@ const bioHtml = (await markdown.render(bio)).code;
           id="service-list"
           label="Services"
           item="service"
-          class="auto-cols-[80cqw] scroll-pl-[10cqw] pr-[10cqw] sm:auto-cols-[calc((80cqw-1.25rem)/2)] lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
+          class="auto-cols-[80cqw] px-[10cqw] [&>li]:snap-center sm:scroll-pl-[10cqw] sm:[&>li]:snap-start sm:auto-cols-[calc((80cqw-1.25rem)/2)] lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
         >
           {
             services.map((service) => (
               <li>
                 <a
                   href={`/portfolio?service=${service.slug}`}
+                  data-preview-card
                   class="group relative block overflow-hidden rounded-xl bg-stone-900"
                 >
                   <Image
@@ -134,7 +135,7 @@ const bioHtml = (await markdown.render(bio)).code;
     </div>
     <div class="team-photos mt-4 [--page-padding:1.25rem] sm:[--page-padding:2rem]">
       <h2 class="max-w-2xl text-4xl sm:text-5xl mb-6 sm:mb-8 mt-16">Some photos of the team</h2>
-      <Carousel id="team-list" label="Sandy and Lexi on site" item="team photo" class="auto-cols-max scroll-pl-5 pr-5 sm:scroll-pl-8 sm:pr-8">
+      <Carousel id="team-list" label="Sandy and Lexi on site" item="team photo" class="auto-cols-max scroll-pl-5 px-5 sm:scroll-pl-8 sm:px-8 [&>li]:snap-start">
         {teamPhotos.map(({ src, alt }) => (
           <li>
             <Image

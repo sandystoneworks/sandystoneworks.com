@@ -18,3 +18,19 @@ const { description, class: padding } = Astro.props;
     </div>
   )}
 </div>
+
+<script>
+  let preview: Element | null = null;
+
+  // Keep the preview open when native scrolling cancels the pointer gesture.
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary) return;
+    const next = event.pointerType === 'touch' && event.target instanceof Element
+      ? event.target.closest('[data-preview-card]')
+      : null;
+    if (next === preview) return;
+    preview?.removeAttribute('data-preview');
+    preview = next;
+    preview?.setAttribute('data-preview', '');
+  });
+</script>

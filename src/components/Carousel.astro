@@ -28,7 +28,7 @@ const { id, label, item, class: layout } = Astro.props;
     id={id}
     aria-label={label}
     class:list={[
-      'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pl-5 motion-safe:scroll-smooth sm:gap-5 sm:pl-8 [&>li]:snap-start',
+      'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth sm:gap-5',
       layout,
     ]}
   >
@@ -41,12 +41,20 @@ const { id, label, item, class: layout } = Astro.props;
     const list = carousel.querySelector('ul')!;
     const controls = carousel.querySelector('div')!;
     const [previous, next] = controls.querySelectorAll('button');
-    const [first, second] = list.querySelectorAll('li');
-    if (!second) return;
+    const items = [...list.querySelectorAll(':scope > li')];
+    if (items.length < 2) return;
 
-    const step = () => second.offsetLeft - first.offsetLeft;
-    previous.addEventListener('click', () => list.scrollBy({ left: -step() }));
-    next.addEventListener('click', () => list.scrollBy({ left: step() }));
+    function move(direction: number) {
+      // The first item is aligned at scrollLeft 0. Measure from it to preserve fractional widths.
+      const origin = items[0].getBoundingClientRect().left;
+      const stops = items.map((item) => item.getBoundingClientRect().left - origin);
+      if (direction < 0) stops.reverse();
+      const target = stops.find((stop) => (stop - list.scrollLeft) * direction > 1);
+      if (target !== undefined) list.scrollTo({ left: target });
+    }
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
 
     function updateControls() {
       const end = list.scrollWidth - list.clientWidth;
