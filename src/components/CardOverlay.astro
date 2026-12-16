@@ -7,11 +7,11 @@ interface Props {
 const { description, class: padding } = Astro.props;
 ---
 
-<div class="absolute inset-0 bg-linear-to-t from-stone-950/90 via-stone-950/20 to-transparent transition-colors duration-400 group-hover:bg-stone-950/35 group-focus-visible:bg-stone-950/35 motion-reduce:transition-none"></div>
+<div class="absolute inset-0 bg-linear-to-t from-stone-950/90 via-stone-950/20 to-transparent transition-colors duration-400 group-hover:bg-stone-950/35 group-focus-visible:bg-stone-950/35 group-data-preview:bg-stone-950/35 motion-reduce:transition-none"></div>
 <div class:list={['absolute inset-x-0 bottom-0 text-white', padding]}>
   <slot />
   {description && (
-    <div class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-400 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 motion-reduce:transition-none">
+    <div class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-400 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 group-data-preview:grid-rows-[1fr] group-data-preview:opacity-100 motion-reduce:transition-none">
       <div class="overflow-hidden">
         <p class="pt-3 text-sm leading-relaxed">{description}</p>
       </div>

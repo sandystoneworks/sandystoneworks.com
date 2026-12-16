@@ -36,3 +36,19 @@ const photoCount = getPhotos(project).length;
     </CardOverlay>
   </a>
 </article>
+
+<script>
+  let preview: Element | null = null;
+
+  // Keep the preview open when native scrolling cancels the pointer gesture.
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary) return;
+    const next = event.pointerType === 'touch' && event.target instanceof Element
+      ? event.target.closest('[data-project] > a')
+      : null;
+    if (next === preview) return;
+    preview?.removeAttribute('data-preview');
+    preview = next;
+    preview?.setAttribute('data-preview', '');
+  });
+</script>

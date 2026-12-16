@@ -15,7 +15,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
 ---
 
 <Layout overlayHeader>
-  <!-- Hero photo runs behind both the hero and the intro section -->
+  <!-- On desktop the hero photo continues behind the intro. -->
   <div class="relative isolate mb-section overflow-hidden bg-black text-white">
     <Image
       src={hero}
@@ -26,7 +26,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
       quality={70}
       loading="eager"
       fetchpriority="high"
-      class="absolute inset-0 -z-10 size-full object-cover object-[center_90%]"
+      class="hero-photo absolute inset-0 -z-10 h-dvh w-full object-cover md:h-full md:object-[center_90%]"
     />
 
   <!-- Hero -->
@@ -52,14 +52,16 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
   </section>
 
   <!-- Intro -->
-  <section id="intro" class="scroll-mt-16 bg-black/85 py-20 text-center sm:py-28 backdrop-blur-sm">
-    <div class="container-page">
-      <div class="mx-auto max-w-3xl">
-        <h1 class="text-4xl leading-[1.1] sm:text-6xl">{home.headline}</h1>
-        <p class="mx-auto mt-5 max-w-xxl text-lg text-white/80">{home.intro}</p>
-        <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <a href="/portfolio" class="btn-primary">View our work</a>
-          <a href="/contact" class="btn-ghost">Get a quote</a>
+  <section id="intro" class="scroll-mt-16 text-center">
+    <div class="bg-black/85 py-20 backdrop-blur-sm sm:py-28">
+      <div class="container-page">
+        <div class="mx-auto max-w-3xl">
+          <h1 class="text-4xl leading-[1.1] sm:text-6xl">{home.headline}</h1>
+          <p class="mx-auto mt-5 max-w-xxl text-lg text-white/80">{home.intro}</p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a href="/portfolio" class="btn-primary">View our work</a>
+            <a href="/contact" class="btn-ghost">Get a quote</a>
+          </div>
         </div>
       </div>
     </div>
@@ -98,3 +100,18 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
 
   <CallToAction />
 </Layout>
+
+<style>
+  /* Mobile crops: horizontal (left to right), vertical (top to bottom). */
+  @media (width < 48rem) {
+    .hero-photo {
+      object-position: 50% 50%;
+    }
+
+    #intro {
+      background-image: url('../assets/site/portfolio-banner.webp');
+      background-size: cover;
+      background-position: 50% 50%;
+    }
+  }
+</style>
