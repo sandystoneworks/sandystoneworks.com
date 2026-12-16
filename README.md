@@ -77,8 +77,9 @@ captions:            # optional
 Write-up in Markdown.
 ```
 
-Service values are defined in `src/data/services.ts`. If you add or rename a service, update
-the `options` list in `public/admin/config.yml` too.
+Edit and reorder services under **Pages & settings → Services**. The project editor uses
+this list automatically. Keep the filter ID stable when renaming a service, and remove
+it from any projects before deleting it.
 
 ### Where things live
 
@@ -87,7 +88,7 @@ the `options` list in `public/admin/config.yml` too.
 | Contact details, home page text, testimonials | `src/data/settings.json` (editable in the CMS) |
 | About page text | `src/content/pages/about.md` (editable in the CMS) |
 | CMS configuration | `public/admin/config.yml` |
-| Services list and images | `src/data/services.ts`, `src/assets/services/` |
+| Services list and images | `src/data/service-list.json`, `src/assets/services/` |
 | Page layouts | `src/pages/`, `src/components/` |
 | Colours and fonts | `src/styles/global.css` |
 | Site photos (hero, about) | `src/assets/site/` |

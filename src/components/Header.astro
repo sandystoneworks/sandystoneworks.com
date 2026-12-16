@@ -16,7 +16,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   data-header
   data-overlay={overlay ? '' : undefined}
   class:list={[
-    'top-0 z-40 w-full text-white transition-colors duration-300',
+    'top-0 z-40 w-full text-white motion-safe:transition duration-300',
     overlay ? 'fixed bg-transparent' : 'sticky bg-stone-900',
   ]}
 >
@@ -34,7 +34,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
               <a
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                class="relative py-2 text-white/80 transition hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:scale-x-0 after:bg-lakeview-400 after:transition aria-[current=page]:after:scale-x-100 hover:after:scale-x-100"
+                class="nav-link text-white/80 hover:text-white aria-[current=page]:text-white"
               >
                 {item.label}
               </a>
@@ -70,7 +70,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             <a
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
-              class="block rounded px-2 py-3 text-white/85 aria-[current=page]:text-lakeview-400"
+              class="block rounded px-2 py-3 text-white/85 aria-[current=page]:text-moss-400"
             >
               {item.label}
             </a>
@@ -92,10 +92,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   const updateBackground = () => {
     if (!isOverlay) return;
-    const solid = window.scrollY > 40 || !menu.hidden;
-    header.classList.toggle('bg-stone-900', solid);
-    header.classList.toggle('bg-transparent', !solid);
-    header.classList.toggle('shadow-lg', solid);
+    const darken = window.scrollY > 40 || !menu.hidden;
+    header.classList.toggle('bg-black/75', darken);
+    header.classList.toggle('backdrop-blur-sm', darken);
+    header.classList.toggle('bg-transparent', !darken);
+    header.classList.toggle('shadow-lg', darken);
   };
 
   button.addEventListener('click', () => {

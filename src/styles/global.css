@@ -6,9 +6,9 @@
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
 
   /* Warm, stone-inspired palette */
-  --color-stone-50: #f4f5ff;
-  --color-stone-100: #e5e5ef;
-  --color-stone-200: #d7d7e1;
+  --color-stone-50: #f7f7f2;
+  --color-stone-100: #eeeee7;
+  --color-stone-200: #ddded4;
   --color-stone-300: #b9bac2;
   --color-stone-400: #a0a1a8;
   --color-stone-500: #89898f;
@@ -18,16 +18,20 @@
   --color-stone-900: #242426;
   --color-stone-950: #0b0b0b;
 
-  --color-moss-500: #718e1a;
-  --color-moss-600: #475912;
-  --color-moss-700: #2d390d;
-
-  --color-lakeview-400: #6cb5fa;
-  --color-lakeview-500: #4674a0;
+  --color-moss-400: #a3b18a;
+  --color-moss-500: #758568;
+  --color-moss-600: #4f6346;
+  --color-moss-700: #35452f;
 }
 
 @layer base {
   html {
+    --section-gap-top: --spacing(8);
+    --section-gap-bottom: --spacing(10);
+    @variant sm {
+      --section-gap-top: --spacing(10);
+    }
+
     @apply bg-stone-50 text-stone-900 antialiased;
     scroll-behavior: smooth;
   }
@@ -39,7 +43,7 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-lakeview-500;
+    @apply outline-2 outline-offset-2 outline-moss-500;
   }
 }
 
@@ -47,12 +51,36 @@
   @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
 }
 
+@utility mb-section {
+  margin-bottom: var(--section-gap-top);
+}
+
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
 }
 
 @utility btn-primary {
-  @apply btn bg-lakeview-500 text-white hover:bg-lakeview-400;
+  @apply btn bg-moss-600 text-white hover:bg-moss-700;
+}
+
+@layer components {
+  .nav-link {
+    @apply relative py-2 text-sm font-medium transition-colors;
+  }
+
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-0.5 h-0.5 scale-x-0 bg-moss-400 motion-safe:transition-transform;
+  }
+
+  .nav-link:is(
+      :hover,
+      :focus-visible,
+      [aria-current="page"],
+      [aria-pressed="true"]
+    )::after {
+    @apply scale-x-100;
+  }
 }
 
 @utility btn-ghost {

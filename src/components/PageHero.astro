@@ -7,27 +7,34 @@ interface Props {
   image: ImageMetadata;
   alt?: string;
   position?: string;
+  compact?: boolean;
 }
 
-const { title, image, alt = '', position = 'center' } = Astro.props;
+const { title, image, alt = '', position = 'center', compact = false } = Astro.props;
 ---
 
-<section class="relative isolate flex min-h-[22rem] items-end overflow-hidden bg-stone-900 text-white sm:min-h-[28rem]">
-  <Image
-    src={image}
-    alt={alt}
-    widths={[640, 1280, 1800]}
-    width={1800}
-    quality={65}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="absolute inset-0 -z-10 size-full object-cover"
-    style={`object-position: ${position}`}
-  />
+<section class:list={[
+  'relative isolate mb-section flex items-end overflow-hidden bg-stone-900 text-white',
+  compact ? 'min-h-[40svh]' : 'min-h-[22rem] sm:min-h-[28rem]',
+]}>
+  <!-- Clip the fixed photo to the scrolling banner and size it to the banner's actual height. -->
+  <div class="absolute inset-0 -z-10 [clip-path:inset(0)] [container-type:size]">
+    <Image
+      src={image}
+      alt={alt}
+      widths={[640, 1280, 1800]}
+      width={1800}
+      quality={65}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute top-0 left-0 size-full object-cover motion-safe:fixed motion-safe:h-[100cqh]"
+      style={`object-position: ${position}`}
+    />
+  </div>
   <div class="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/40 to-stone-950/30"></div>
-  <div class="container-page pt-28 pb-12 sm:pb-16">
-    <h1 class="max-w-3xl text-4xl leading-tight sm:text-6xl">{title}</h1>
+  <div class:list={['container-page', compact ? 'pt-16 pb-4 sm:pt-20 sm:pb-6' : 'pt-28 pb-12 sm:pb-16']}>
+    <h1 class:list={['text-4xl leading-tight sm:text-6xl', { 'max-w-3xl': !compact }]}>{title}</h1>
     <slot />
   </div>
 </section>

@@ -16,21 +16,20 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
   description="Recent stonework projects by Sandy Stoneworks: flagstone patios, pathways, drystack walls, stone stairs and more in Victoria and Pender Island, BC."
   overlayHeader
 >
-  <PageHero title="Portfolio" image={heroImage}>
-  </PageHero>
+  <PageHero compact title="Portfolio" image={heroImage} />
 
-  <section class="py-14 sm:py-20">
+  <section class="mb-section">
     <div class="container-page">
       <div
-        class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-x-8 gap-y-2 overflow-x-auto overscroll-x-contain px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         role="group"
         aria-label="Filter projects by service"
         data-filters
       >
-        <button type="button" data-filter="" aria-pressed="true" class="filter-chip">All projects</button>
+        <button type="button" data-filter="" aria-pressed="true" class="nav-link">All projects</button>
         {
           usedServices.map((s) => (
-            <button type="button" data-filter={s.slug} aria-pressed="false" class="filter-chip">
+            <button type="button" data-filter={s.slug} aria-pressed="false" class="nav-link">
               {s.name}
             </button>
           ))
@@ -52,11 +51,11 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
 <style>
   @reference "../../styles/global.css";
 
-  .filter-chip {
-    @apply shrink-0 cursor-pointer snap-start whitespace-nowrap rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-500;
+  [data-filter] {
+    @apply shrink-0 cursor-pointer snap-start whitespace-nowrap text-stone-700 hover:text-moss-700 aria-pressed:text-moss-700;
   }
-  .filter-chip[aria-pressed='true'] {
-    @apply border-stone-900 bg-stone-900 text-white;
+  [data-filter]::after {
+    @apply bg-moss-600;
   }
 </style>
 

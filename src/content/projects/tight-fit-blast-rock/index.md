@@ -10,6 +10,6 @@ photos:
   - 1000001002.webp
 cover: 1000001002.webp
 bannerCrop: center
-featured: false
+featured: true
 draft: false
 ---

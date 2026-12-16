@@ -1,0 +1,62 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  item: string;
+  class: string;
+}
+
+const { id, label, item, class: layout } = Astro.props;
+---
+
+<div data-carousel class="@container relative -mx-5 sm:-mx-8">
+  <div class="pointer-events-none absolute inset-x-3 inset-y-0 z-10 flex items-center justify-between sm:inset-x-5" hidden>
+    {['Previous', 'Next'].map((direction) => (
+      <button
+        type="button"
+        aria-label={`${direction} ${item}`}
+        aria-controls={id}
+        class="pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full bg-white text-moss-700 shadow-md motion-safe:transition-[opacity,background-color,color] duration-300 enabled:hover:bg-moss-600 enabled:hover:text-white disabled:cursor-default disabled:text-stone-500 disabled:opacity-60"
+      >
+        <svg class:list={['size-5', { 'rotate-180': direction === 'Previous' }]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+    ))}
+  </div>
+  <ul
+    id={id}
+    aria-label={label}
+    class:list={[
+      'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pl-5 motion-safe:scroll-smooth sm:gap-5 sm:pl-8 [&>li]:snap-start',
+      layout,
+    ]}
+  >
+    <slot />
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    const list = carousel.querySelector('ul')!;
+    const controls = carousel.querySelector('div')!;
+    const [previous, next] = controls.querySelectorAll('button');
+    const [first, second] = list.querySelectorAll('li');
+    if (!second) return;
+
+    const step = () => second.offsetLeft - first.offsetLeft;
+    previous.addEventListener('click', () => list.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => list.scrollBy({ left: step() }));
+
+    function updateControls() {
+      const end = list.scrollWidth - list.clientWidth;
+      controls.hidden = end <= 1;
+      previous.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= end - 1;
+    }
+
+    list.addEventListener('scroll', updateControls);
+    new ResizeObserver(updateControls).observe(list);
+    updateControls();
+  });
+</script>

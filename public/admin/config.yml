@@ -84,21 +84,14 @@ collections:
         hint: One or two sentences. Shown at the top of the project page and in Google results.
       - name: services
         label: Services
-        widget: select
+        widget: relation
+        collection: pages
+        file: services
+        value_field: '{{services.*.slug}}'
+        display_fields: ['{{services.*.name}}']
         multiple: true
         required: false
         hint: Used for the filter buttons on the Portfolio page.
-        # Keep in sync with src/data/services.ts
-        options:
-          - { label: Flagstone Pathways, value: flagstone-pathways }
-          - { label: Flagstone Patios, value: flagstone-patios }
-          - { label: Drystack Walls, value: drystack-walls }
-          - { label: Retaining Walls, value: retaining-walls }
-          - { label: Stone Stairs, value: stone-stairs }
-          - { label: Stone Pillars, value: stone-pillars }
-          - { label: Exterior Stone, value: exterior-stone }
-          - { label: Chimneys, value: chimneys }
-          - { label: Masonry Repairs, value: masonry-repairs }
       - name: photos
         label: Photos
         widget: image
@@ -184,13 +177,44 @@ collections:
               - { name: location, label: Based in, widget: string }
               - { name: serviceArea, label: Service area, widget: string }
 
+      - name: services
+        label: Services
+        file: src/data/service-list.json
+        preview_path: '/about/#services'
+        media_folder: /src/assets/services
+        public_folder: /src/assets/services
+        fields:
+          - name: services
+            label: Services
+            label_singular: Service
+            widget: list
+            min: 1
+            collapsed: true
+            summary: '{{fields.name}}'
+            hint: Drag to reorder the carousel. Remove a service from its projects before deleting it here.
+            fields:
+              - { name: name, label: Service name, widget: string }
+              - name: slug
+                label: Portfolio filter ID
+                widget: string
+                hint: Choose a unique ID such as stone-stairs. Keep it unchanged when renaming the service.
+                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and single hyphens.']
+              - name: description
+                label: Short description
+                widget: text
+                required: false
+                hint: One short sentence shown on the About page carousel.
+                maxlength: 110
+              - { name: image, label: Photo, widget: image }
+              - { name: alt, label: Photo alt text, widget: string }
+
       - name: about
         label: About page
         file: src/content/pages/about.md
         preview_path: '/about/'
         fields:
           - { name: servicesHeading, label: Services heading, widget: string }
-          - { name: servicesIntro, label: Services intro, widget: text, required: false, hint: Optional. Shown under the Services heading. }
+          - { name: servicesIntro, label: Services intro, widget: richtext, required: false, hint: Optional. Shown under the Services heading. }
           - { name: introHeading, label: “Who we are” heading, widget: string }
           - { name: bioHeading, label: Bio heading, widget: string, hint: e.g. “Sandy Macdonald” }
-          - { name: body, label: Bio, widget: richtext }
+          - { name: bio, label: Bio, widget: richtext }

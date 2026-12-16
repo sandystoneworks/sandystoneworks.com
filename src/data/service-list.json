@@ -1,0 +1,67 @@
+{
+  "services": [
+    {
+      "slug": "flagstone-pathways",
+      "name": "Flagstone Pathways",
+      "description": "",
+      "image": "/src/assets/services/flagstone-pathways.webp",
+      "alt": "A curved flagstone pathway made of slate, leading to a side entrance stairway"
+    },
+    {
+      "slug": "flagstone-patios",
+      "name": "Flagstone Patios",
+      "description": "",
+      "image": "/src/assets/services/flagstone-patios.webp",
+      "alt": "A slate flagstone patio, top-down view amidst a garden with rock walls and steps"
+    },
+    {
+      "slug": "drystack-walls",
+      "name": "Drystack Walls",
+      "description": "",
+      "image": "/src/assets/services/drystack-walls.webp",
+      "alt": "Drystack wall made of large stones enclosing an area"
+    },
+    {
+      "slug": "retaining-walls",
+      "name": "Retaining Walls",
+      "description": "",
+      "image": "/src/assets/services/retaining-walls.webp",
+      "alt": "Stone retaining wall for a garden bed with a shrubbery and a tree"
+    },
+    {
+      "slug": "stone-stairs",
+      "name": "Stone Stairs",
+      "description": "",
+      "image": "/src/assets/services/stone-stairs.webp",
+      "alt": "Stone stairs with flagstone steps leading up to a house"
+    },
+    {
+      "slug": "stone-pillars",
+      "name": "Stone Pillars",
+      "description": "",
+      "image": "/src/assets/services/stone-pillars.webp",
+      "alt": "Stone pillars at the base of wooden timbers supporting a roof"
+    },
+    {
+      "slug": "exterior-stone",
+      "name": "Exterior Stone",
+      "description": "",
+      "image": "/src/assets/services/exterior-stone.webp",
+      "alt": "Exterior of window showing a stone sill and exterior facing"
+    },
+    {
+      "slug": "chimneys",
+      "name": "Chimneys",
+      "description": "",
+      "image": "/src/assets/services/chimneys.webp",
+      "alt": "A tall stone chimney with a wide base in an A-frame house"
+    },
+    {
+      "slug": "masonry-repairs",
+      "name": "Masonry Repairs",
+      "description": "",
+      "image": "/src/assets/services/masonry-repairs.webp",
+      "alt": "A bucket of mortar with a mason's hand and trowel"
+    }
+  ]
+}

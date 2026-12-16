@@ -1,19 +1,44 @@
 ---
 import { Image } from 'astro:assets';
-import { getEntry, render } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { getEntry } from 'astro:content';
+import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import CallToAction from '../components/CallToAction.astro';
+import CardOverlay from '../components/CardOverlay.astro';
+import Carousel from '../components/Carousel.astro';
 import { services } from '../data/services';
 import heroImage from '../assets/site/about-banner.webp';
 import portrait from '../assets/site/about-portrait.webp';
 import saw from '../assets/site/about-saw.webp';
 import mixer from '../assets/site/about-mixer.webp';
+import team1 from '../assets/site/about-team-1.webp';
+import team2 from '../assets/site/about-team-2.webp';
+import team3 from '../assets/site/about-team-3.webp';
+import team4 from '../assets/site/about-team-4.webp';
+import team5 from '../assets/site/about-team-5.webp';
+import team6 from '../assets/site/about-team-6.webp';
 
+const teamPhotos = [
+  { src: team1, alt: 'Lexi sits with a dog on the tailgate of a pickup while Sandy stands beside a stack of flagstone.' },
+  { src: team2, alt: 'Sandy and Lexi unload large slabs of stone from the pickup.' },
+  { src: team3, alt: 'Sandy and Lexi stand at the foot of a front staircase lined with wooden forms.' },
+  { src: team4, alt: 'Sandy and Lexi smile with their arms around each other beside the pickup.' },
+  { src: team5, alt: 'Sandy stands on the upper landing above a flight of stone garden steps.' },
+  { src: team6, alt: 'A cement mixer, wheelbarrow and buckets beside a garden gate at the work site.' },
+];
+
+const serviceImages = import.meta.glob<ImageMetadata>(
+  '/src/assets/services/*.{webp,jpg,jpeg,png,avif}',
+  { eager: true, import: 'default' },
+);
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing src/content/pages/about.md');
-const { Content } = await render(about);
-const { servicesHeading, servicesIntro, introHeading, bioHeading } = about.data;
+const { servicesHeading, servicesIntro, introHeading, bioHeading, bio } = about.data;
+const markdown = await createSatteriMarkdownProcessor();
+const introHtml = servicesIntro && (await markdown.render(servicesIntro)).code;
+const bioHtml = (await markdown.render(bio)).code;
 ---
 
 <Layout
@@ -23,59 +48,55 @@ const { servicesHeading, servicesIntro, introHeading, bioHeading } = about.data;
   overlayHeader
 >
   <PageHero
+    compact
     title="About"
     image={heroImage}
     alt="Sandy Macdonald, kneeling on an in-progress slate patio adjusting a stone"
     position="center 54%"
   />
 
-  <section id="services" class="scroll-mt-16 py-20 sm:py-28 pt-16 sm:pt-24">
+  <section id="services" class="mb-section scroll-mt-16 sm:scroll-mt-20">
     <div class="container-page">
-      <div class="max-w-2xl">
-        <h2 class="text-4xl sm:text-5xl">{servicesHeading}</h2>
-        {servicesIntro && <p class="mt-4 text-lg text-stone-600">{servicesIntro}</p>}
-      </div>
+      <h2 class="text-4xl sm:text-5xl">{servicesHeading}</h2>
+      {introHtml && <div class="prose prose-lg prose-stone mt-4 max-w-2xl" set:html={introHtml} />}
 
-      <div class="@container mt-12 -mx-5 sm:-mx-8">
-        <ul
-          class="grid snap-x snap-mandatory auto-cols-[80cqw] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain scroll-pl-[10cqw] pr-[10cqw] pb-4 pl-5 sm:auto-cols-[calc((80cqw-1.25rem)/2)] sm:gap-5 sm:pl-8 lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
-          aria-label="Services"
+      <div class="mt-6 sm:mt-8">
+        <Carousel
+          id="service-list"
+          label="Services"
+          item="service"
+          class="auto-cols-[80cqw] scroll-pl-[10cqw] pr-[10cqw] sm:auto-cols-[calc((80cqw-1.25rem)/2)] lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
         >
           {
             services.map((service) => (
-              <li class="snap-start">
+              <li>
                 <a
                   href={`/portfolio?service=${service.slug}`}
                   class="group relative block overflow-hidden rounded-xl bg-stone-900"
                 >
                   <Image
-                    src={service.image}
+                    src={serviceImages[service.image]}
                     alt={service.alt}
                     widths={[320, 480, 640, 960]}
                     width={960}
                     sizes="(min-width: 1280px) 340px, (min-width: 1024px) 27vw, (min-width: 640px) 40vw, 80vw"
-                    class="aspect-square w-full object-cover opacity-90 transition duration-700 group-hover:scale-105 group-hover:opacity-100 sm:aspect-4/3"
+                    class="aspect-square w-full object-cover opacity-90 sm:aspect-4/3"
                   />
-                  <div class="absolute inset-0 bg-linear-to-t from-stone-950/80 via-transparent to-transparent" />
-                  <h3 class="absolute inset-x-0 bottom-0 p-4 text-lg text-white sm:p-6 sm:text-2xl">
-                    {service.name}
-                  </h3>
+                  <CardOverlay description={service.description} class="p-4 xl:p-6">
+                    <h3 class="text-lg sm:text-2xl">{service.name}</h3>
+                  </CardOverlay>
                 </a>
               </li>
             ))
           }
-        </ul>
+        </Carousel>
       </div>
     </div>
   </section>
 
-  <section class="py-16 sm:py-24">
-    <div class="container-page">
-      <div class="max-w-2xl">
-        <h2 class="text-4xl sm:text-5xl">{introHeading}</h2>
-      </div>
-    </div>
-    <div class="container-page mt-12 grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
+  <section class="container-page mb-section">
+    <h2 class="max-w-2xl text-4xl sm:text-5xl">{introHeading}</h2>
+    <div class="mt-6 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[2fr_3fr] lg:gap-20">
       <div class="lg:sticky lg:top-28 lg:self-start">
         <Image
           src={portrait}
@@ -89,7 +110,7 @@ const { servicesHeading, servicesIntro, introHeading, bioHeading } = about.data;
 
       <div class="prose prose-lg prose-stone max-w-none prose-headings:font-serif">
         <h2>{bioHeading}</h2>
-        <Content />
+        <Fragment set:html={bioHtml} />
 
         <div class="not-prose mt-10 grid grid-cols-2 gap-4">
           <Image
@@ -111,7 +132,38 @@ const { servicesHeading, servicesIntro, introHeading, bioHeading } = about.data;
         </div>
       </div>
     </div>
+    <div class="team-photos mt-4 [--page-padding:1.25rem] sm:[--page-padding:2rem]">
+      <h2 class="max-w-2xl text-4xl sm:text-5xl mb-6 sm:mb-8 mt-16">Some photos of the team</h2>
+      <Carousel id="team-list" label="Sandy and Lexi on site" item="team photo" class="auto-cols-max scroll-pl-5 pr-5 sm:scroll-pl-8 sm:pr-8">
+        {teamPhotos.map(({ src, alt }) => (
+          <li>
+            <Image
+              src={src}
+              alt={alt}
+              widths={[240, 400, 640, 960]}
+              width={960}
+              sizes="(min-width: 1280px) 294px, (min-width: 1024px) 25vw, 44vw"
+              class="h-[var(--photo-height)] w-auto rounded-xl"
+            />
+          </li>
+        ))}
+      </Carousel>
+    </div>
   </section>
 
   <CallToAction />
 </Layout>
+
+<style>
+  .team-photos {
+    /* Two 3:4 photos share the bio column with a 1rem gap. */
+    --bio-width: calc(100cqw - 2 * var(--page-padding));
+    --photo-height: calc((var(--bio-width) - 1rem) / 2 * 4 / 3);
+  }
+
+  @media (min-width: 64rem) {
+    .team-photos {
+      --bio-width: calc((100cqw - 2 * var(--page-padding) - 5rem) * 3 / 5);
+    }
+  }
+</style>

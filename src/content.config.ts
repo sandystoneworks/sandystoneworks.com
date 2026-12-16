@@ -36,7 +36,8 @@ const pages = defineCollection({
     servicesHeading: z.string(),
     servicesIntro: z.string().optional(),
     introHeading: z.string(),
-    bioHeading: z.string(),
+      bioHeading: z.string(),
+      bio: z.string(),
   }),
 });
 
