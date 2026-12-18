@@ -26,21 +26,35 @@
 
 /* Capture the open menu and banner together so they fade out as one screen. */
 @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  header[data-header], main#main {
+  :root {
+    --mobile-page-duration: 350ms;
+  }
+
+  header[data-header],
+  main#main {
     view-transition-name: none;
   }
 
+  [data-header],
+  [data-menu] {
+    transition-duration: var(--mobile-page-duration);
+  }
+
   ::view-transition-group(root) {
-    animation-duration: 350ms;
+    animation-duration: var(--mobile-page-duration);
   }
 
-  /* Astro fades the old and new pages sequentially without native transitions. */
-  [data-astro-transition-fallback="old"] header[data-header] {
-    animation: astroFadeOut 180ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  /* Astro's fallback runs sequentially, so split the duration across both pages. */
+  [data-astro-transition-fallback] #main {
+    animation: none;
   }
 
-  [data-astro-transition-fallback="new"] header[data-header] {
-    animation: astroFadeIn 180ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  [data-astro-transition-fallback="old"] body {
+    animation: astroFadeOut calc(var(--mobile-page-duration) / 2) ease-in both;
+  }
+
+  [data-astro-transition-fallback="new"] body {
+    animation: astroFadeIn calc(var(--mobile-page-duration) / 2) ease-out both;
   }
 }
 

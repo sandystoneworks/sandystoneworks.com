@@ -23,24 +23,25 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
       alt="Stonemason Sandy kneeling on a flagstone patio, fitting a stone"
       loading="eager"
       fetchpriority="high"
-      class="hero-photo absolute inset-0 -z-10 h-dvh w-full object-cover md:h-full md:object-[center_90%]"
+      class="hero-photo absolute inset-0 -z-10 h-svh w-full object-cover md:h-full md:object-[center_90%]"
     />
 
   <!-- Hero -->
-  <section class="relative flex min-h-dvh items-center bg-black/50">
+  <section class="relative flex min-h-svh items-center bg-black/50 md:min-h-dvh">
     <div class="container-page pt-20 pb-16">
       <Image
         src={logo}
         alt={site.name}
         widths={[320, 480, 640, 800, 1000]}
-        sizes="min(80vw, 65dvh, 36rem)"
-        class="mx-auto h-auto w-[min(80vw,65dvh,36rem)]"
+        sizes="min(80vw, 65svh, 36rem)"
+        class="mx-auto h-auto w-[min(80vw,65svh,36rem)]"
         loading="eager"
       />
     </div>
 
     <a
       href="#intro"
+      data-astro-reload
       class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 hover:text-white"
       aria-label="Scroll to introduction"
     >
