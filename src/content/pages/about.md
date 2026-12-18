@@ -1,5 +1,5 @@
 ---
-servicesHeading: What we do
+servicesHeading: What we offer
 servicesIntro: |
   We offer services ranging from small masonry repairs to large stonework projects to building garden timberframes and pergolas. We work with clients one-on-one to assess individual needs and project scope.
 introHeading: Who we are

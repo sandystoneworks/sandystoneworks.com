@@ -56,8 +56,8 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
     <div class="bg-black/85 py-20 backdrop-blur-sm sm:py-28">
       <div class="container-page">
         <div class="mx-auto max-w-3xl">
-          <h1 class="text-4xl leading-[1.1] sm:text-6xl">{home.headline}</h1>
-          <p class="mx-auto mt-5 max-w-xxl text-lg text-white/80">{home.intro}</p>
+          <h1 class="text-4xl leading-[1.1] sm:text-6xl text-stone-100">{home.headline}</h1>
+          <p class="mx-auto mt-5 max-w-xxl text-lg text-stone-100/80">{home.intro}</p>
           <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <a href="/portfolio" class="btn-primary">View our work</a>
             <a href="/contact" class="btn-ghost">Get a quote</a>
@@ -75,14 +75,15 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
         <h2 class="text-4xl sm:text-5xl">Recent Projects</h2>
         <a href="/portfolio" class="font-semibold text-moss-600 hover:text-moss-700">See all projects →</a>
       </div>
-      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="my-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((project) => <ProjectCard project={project} />)}
       </div>
+      <a href="/portfolio" class="font-semibold text-moss-600 hover:text-moss-700">See all projects →</a>
     </div>
   </section>
 
   <!-- Testimonials -->
-  <section class="bg-moss-700 pt-(--section-gap-top) pb-(--section-gap-bottom) text-white" hidden={testimonials.length === 0}>
+  <section class="bg-moss-700 pt-(--section-gap-top) pb-(--section-gap-bottom) text-stone-100" hidden={testimonials.length === 0}>
     <div class="container-page">
       <h2 class="text-4xl sm:text-5xl">Testimonials</h2>
       <div class="mt-12 grid gap-6 lg:grid-cols-2">

@@ -34,7 +34,7 @@ const { title, image, alt = '', position = 'center', compact = false } = Astro.p
   </div>
   <div class="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/40 to-stone-950/30"></div>
   <div class:list={['container-page', compact ? 'pt-16 pb-4 sm:pt-20 sm:pb-6' : 'pt-28 pb-12 sm:pb-16']}>
-    <h1 class:list={['text-4xl leading-tight sm:text-6xl', { 'max-w-3xl': !compact }]}>{title}</h1>
+    <h1 class:list={['text-4xl text-stone-200 leading-tight sm:text-6xl', { 'max-w-3xl': !compact }]}>{title}</h1>
     <slot />
   </div>
 </section>

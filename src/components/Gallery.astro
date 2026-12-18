@@ -49,32 +49,37 @@ const items = await Promise.all(
   import PhotoSwipeLightbox from 'photoswipe/lightbox';
   import 'photoswipe/style.css';
 
-  const lightbox = new PhotoSwipeLightbox({
-    gallery: '[data-gallery]',
-    children: 'a',
-    pswpModule: () => import('photoswipe'),
-    bgOpacity: 0.95,
-    showHideAnimationType: 'fade',
-  });
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('[data-gallery]')) return;
 
-  lightbox.on('uiRegister', () => {
-    lightbox.pswp?.ui?.registerElement({
-      name: 'caption',
-      order: 9,
-      isButton: false,
-      appendTo: 'root',
-      onInit: (el, pswp) => {
-        el.className = 'pswp__custom-caption';
-        pswp.on('change', () => {
-          const caption = pswp.currSlide?.data.element?.dataset.caption;
-          el.textContent = caption ?? '';
-          el.hidden = !caption;
-        });
-      },
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: '[data-gallery]',
+      children: 'a',
+      pswpModule: () => import('photoswipe'),
+      bgOpacity: 0.95,
+      showHideAnimationType: 'fade',
     });
-  });
 
-  lightbox.init();
+    lightbox.on('uiRegister', () => {
+      lightbox.pswp?.ui?.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        onInit: (el, pswp) => {
+          el.className = 'pswp__custom-caption';
+          pswp.on('change', () => {
+            const caption = pswp.currSlide?.data.element?.dataset.caption;
+            el.textContent = caption ?? '';
+            el.hidden = !caption;
+          });
+        },
+      });
+    });
+
+    lightbox.init();
+    document.addEventListener('astro:before-swap', () => lightbox.destroy(), { once: true });
+  });
 </script>
 
 <style is:global>

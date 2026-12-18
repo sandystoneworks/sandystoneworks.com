@@ -28,7 +28,7 @@ const { id, label, item, class: layout } = Astro.props;
     id={id}
     aria-label={label}
     class:list={[
-      'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth sm:gap-5',
+      'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-5 scroll-px-5 motion-safe:scroll-smooth sm:gap-5 sm:px-8 sm:scroll-px-8 @2xl:snap-none',
       layout,
     ]}
   >
@@ -37,7 +37,11 @@ const { id, label, item, class: layout } = Astro.props;
 </div>
 
 <script>
-  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-carousel]').forEach(initCarousel);
+  });
+
+  function initCarousel(carousel: Element) {
     const list = carousel.querySelector('ul')!;
     const controls = carousel.querySelector('div')!;
     const [previous, next] = controls.querySelectorAll('button');
@@ -45,14 +49,30 @@ const { id, label, item, class: layout } = Astro.props;
     if (items.length < 2) return;
 
     function move(direction: number) {
-      // The first item is aligned at scrollLeft 0. Measure from it to preserve fractional widths.
-      const origin = items[0].getBoundingClientRect().left;
-      const stops = items.map((item) => item.getBoundingClientRect().left - origin);
+      const style = getComputedStyle(list);
+      const end = list.scrollWidth - list.clientWidth;
+      const listLeft = list.getBoundingClientRect().left;
+      const padStart = parseFloat(style.scrollPaddingLeft) || 0;
+      const padEnd = parseFloat(style.scrollPaddingRight) || 0;
+
+      // Follow the items' snap alignment while snapping is on; otherwise use start alignment.
+      const snapping = style.scrollSnapType !== 'none';
+      const align = snapping ? getComputedStyle(items[0]).scrollSnapAlign.split(' ').pop() : 'start';
+
+      const stops = items.map((item) => {
+        const rect = item.getBoundingClientRect();
+        const left = rect.left - listLeft + list.scrollLeft; // item's left edge in scroll coordinates
+        const stop =
+          align === 'center'
+            ? left + rect.width / 2 - (padStart + (list.clientWidth - padStart - padEnd) / 2)
+            : left - padStart;
+        return Math.min(Math.max(stop, 0), end);
+      });
+
       if (direction < 0) stops.reverse();
       const target = stops.find((stop) => (stop - list.scrollLeft) * direction > 1);
       if (target !== undefined) list.scrollTo({ left: target });
     }
-
     previous.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));
 
@@ -64,7 +84,9 @@ const { id, label, item, class: layout } = Astro.props;
     }
 
     list.addEventListener('scroll', updateControls);
-    new ResizeObserver(updateControls).observe(list);
+    const observer = new ResizeObserver(updateControls);
+    observer.observe(list);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
     updateControls();
-  });
+  }
 </script>

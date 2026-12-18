@@ -14,7 +14,7 @@ const photoCount = getPhotos(project).length;
 ---
 
 <article
-  class="relative overflow-hidden rounded-xl bg-stone-900 shadow-sm"
+  class="relative overflow-hidden rounded-xl bg-stone-900 shadow-md"
   data-project
   data-services={services.join(' ')}
 >
@@ -26,7 +26,7 @@ const photoCount = getPhotos(project).length;
       width={960}
       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
       loading={eager ? 'eager' : 'lazy'}
-      class="aspect-[4/5] w-full object-cover"
+      class="aspect-4/5 w-full object-cover"
     />
     <CardOverlay description={summary} class="p-5 sm:p-6">
       <h3 class="mt-1 text-2xl">{title}</h3>

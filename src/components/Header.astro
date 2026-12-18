@@ -13,6 +13,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 ---
 
 <header
+  transition:name="site-header"
+  transition:animate="none"
   data-header
   data-overlay={overlay ? '' : undefined}
   class:list={[
@@ -92,29 +94,34 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]')!;
-  const button = header.querySelector<HTMLButtonElement>('[data-menu-button]')!;
-  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
-  const isOverlay = header.hasAttribute('data-overlay');
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector<HTMLElement>('[data-header]')!;
+    const button = header.querySelector<HTMLButtonElement>('[data-menu-button]')!;
+    const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+    const isOverlay = header.hasAttribute('data-overlay');
 
-  const updateBackground = () => {
-    if (!isOverlay) return;
-    const darken = window.scrollY > 40 || !menu.inert;
-    header.classList.toggle('bg-black/75', darken);
-    header.classList.toggle('backdrop-blur-sm', darken);
-    header.classList.toggle('bg-transparent', !darken);
-    header.classList.toggle('shadow-lg', darken);
-  };
+    const updateBackground = () => {
+      if (!isOverlay) return;
+      const darken = window.scrollY > 40 || !menu.inert;
+      header.classList.toggle('bg-black/75', darken);
+      header.classList.toggle('backdrop-blur-sm', darken);
+      header.classList.toggle('bg-transparent', !darken);
+      header.classList.toggle('shadow-lg', darken);
+    };
 
-  button.addEventListener('click', () => {
-    const open = menu.inert;
-    menu.inert = !open;
-    button.setAttribute('aria-expanded', String(open));
-    button.querySelector('[data-icon-open]')!.classList.toggle('hidden', open);
-    button.querySelector('[data-icon-close]')!.classList.toggle('hidden', !open);
+    button.addEventListener('click', () => {
+      const open = menu.inert;
+      menu.inert = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.querySelector('[data-icon-open]')!.classList.toggle('hidden', open);
+      button.querySelector('[data-icon-close]')!.classList.toggle('hidden', !open);
+      updateBackground();
+    });
+
+    window.addEventListener('scroll', updateBackground, { passive: true });
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('scroll', updateBackground);
+    }, { once: true });
     updateBackground();
   });
-
-  window.addEventListener('scroll', updateBackground, { passive: true });
-  updateBackground();
 </script>
