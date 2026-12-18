@@ -35,7 +35,7 @@ const cover = getCover(project);
     />
     <CardOverlay description={summary} tags={sharedServices.map(serviceName)} class="p-5 sm:p-6">
       <h3 class="mt-1 text-2xl">{title}</h3>
-      <p class="mt-1 text-sm text-white/75">
+      <p slot="metadata" class="mt-1 text-sm text-white/75">
         {location}{location && ' · '}{photoCount} photos
       </p>
     </CardOverlay>
