@@ -16,25 +16,25 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
 
 <Layout overlayHeader>
   <!-- On desktop the hero photo continues behind the intro. -->
-  <div class="relative isolate mb-section overflow-hidden bg-black text-white">
+  <home-hero class="relative isolate mb-section block overflow-hidden bg-black text-white">
     <Image
       {...bannerProps(banners.home)}
       data-banner
       alt="Stonemason Sandy kneeling on a flagstone patio, fitting a stone"
       loading="eager"
       fetchpriority="high"
-      class="hero-photo absolute inset-0 -z-10 h-svh w-full object-cover md:h-full md:object-[center_90%]"
+      class="hero-photo absolute inset-0 -z-10 h-(--hero-height) w-full object-cover md:h-full md:object-[center_90%]"
     />
 
   <!-- Hero -->
-  <section class="relative flex min-h-svh items-center bg-black/50 md:min-h-dvh">
+  <section class="relative flex min-h-(--hero-height) items-center bg-black/50">
     <div class="container-page pt-20 pb-16">
       <Image
         src={logo}
         alt={site.name}
         widths={[320, 480, 640, 800, 1000]}
         sizes="min(80vw, 65svh, 36rem)"
-        class="mx-auto h-auto w-[min(80vw,65svh,36rem)]"
+        class="mx-auto h-auto w-[min(80vw,calc(var(--hero-height)*0.65),36rem)]"
         loading="eager"
       />
     </div>
@@ -64,7 +64,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
       </div>
     </div>
   </section>
-  </div>
+  </home-hero>
 
   <!-- Recent projects -->
   <section class="mb-section pb-(--section-gap-bottom)">
@@ -100,7 +100,38 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
   <CallToAction />
 </Layout>
 
+<script>
+  class HomeHero extends HTMLElement {
+    private width = 0;
+
+    // Some mobile browsers resize even 100svh when the toolbar moves.
+    private lockHeight = () => {
+      if (this.width === window.innerWidth) return;
+      this.width = window.innerWidth;
+      this.style.removeProperty('--hero-height');
+      const hero = this.querySelector('section');
+      if (hero) this.style.setProperty('--hero-height', getComputedStyle(hero).minHeight);
+    };
+
+    connectedCallback() {
+      if (!matchMedia('(pointer: coarse)').matches) return;
+      this.lockHeight();
+      window.addEventListener('resize', this.lockHeight);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('resize', this.lockHeight);
+    }
+  }
+
+  customElements.define('home-hero', HomeHero);
+</script>
+
 <style>
+  home-hero {
+    --hero-height: 100svh;
+  }
+
   /* Mobile crops: horizontal (left to right), vertical (top to bottom). */
   @media (width < 48rem) {
     .hero-photo {
