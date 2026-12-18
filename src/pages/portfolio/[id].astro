@@ -102,12 +102,12 @@ const bannerPosition = {
           <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3 sm:mb-8">
             <h2 class="text-4xl sm:text-5xl">{heading}</h2>
             <nav aria-label="Browse projects" class="flex flex-col items-start gap-1 text-moss-600 sm:items-end">
-              <a href="/portfolio" class="font-semibold hover:text-moss-700">See all projects →</a>
               {services.map((slug) => (
                 <a href={`/portfolio?service=${slug}`} class="text-sm font-medium hover:text-moss-700">
                   {serviceName(slug)} →
                 </a>
               ))}
+              <a href="/portfolio" class="font-semibold hover:text-moss-700">See all projects →</a>
             </nav>
           </div>
           <Carousel
