@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CallToAction from '../components/CallToAction.astro';
@@ -10,6 +10,7 @@ import logo from '../assets/site/logo-circle.webp';
 import sandyKneeling from '../assets/site/sandy-kneeling-view.webp';
 import sandyMixer from '../assets/site/sandy-mixer.webp';
 
+const introBanner = await getImage({ src: banners.portfolio, width: 1280, quality: 70 });
 const projects = await getProjects();
 const featured = [...projects.filter((p) => p.data.featured), ...projects.filter((p) => !p.data.featured)].slice(0, 3);
 ---
@@ -50,7 +51,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
   </section>
 
   <!-- Intro -->
-  <section id="intro" class="scroll-mt-16 text-center">
+  <section id="intro" class="scroll-mt-16 text-center" style={{ '--intro-banner': `url("${introBanner.src}")` }}>
     <div class="bg-black/85 py-20 sm:py-28">
       <div class="container-page">
         <div class="mx-auto max-w-3xl">
@@ -139,7 +140,7 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
     }
 
     #intro {
-      background-image: url('../assets/site/portfolio-banner.webp');
+      background-image: var(--intro-banner);
       background-size: cover;
       background-position: 50% 50%;
     }
