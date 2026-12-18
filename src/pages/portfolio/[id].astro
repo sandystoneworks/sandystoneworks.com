@@ -3,25 +3,33 @@ import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Gallery from '../../components/Gallery.astro';
+import Carousel from '../../components/Carousel.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { serviceName } from '../../data/services';
-import { formatDate, getCover, getPhotos, getProjects, type Project } from '../../lib/projects';
+import { formatDate, getCover, getPhotos, getProjects, getRelatedProjects, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return projects.map((project, i) => ({
-    params: { id: project.id },
-    props: { project, newer: projects[i - 1], older: projects[i + 1] },
-  }));
+  return projects.map((project) => {
+    const related = getRelatedProjects(project, projects);
+    const recommendations = related.length
+      ? related
+      : projects.filter((other) => other.id !== project.id).slice(0, 3);
+    return {
+      params: { id: project.id },
+      props: { project, recommendations, heading: related.length ? 'Related Projects' : 'More Projects' },
+    };
+  });
 }
 
 interface Props {
   project: Project;
-  newer?: Project;
-  older?: Project;
+  recommendations: Project[];
+  heading: string;
 }
 
-const { project, newer, older } = Astro.props;
+const { project, recommendations, heading } = Astro.props;
 const { title, summary, date, location, services, bannerCrop } = project.data;
 const { Content } = await render(project);
 const photos = getPhotos(project);
@@ -88,26 +96,33 @@ const bannerPosition = {
       <Gallery photos={photos} title={title} />
     </div>
 
-    <nav aria-label="More projects" class="container-page mt-16 grid gap-4 border-t border-stone-200 pt-10 sm:grid-cols-2">
-      {
-        older ? (
-          <a href={`/portfolio/${older.id}`} class="group rounded-lg p-4 hover:bg-stone-100">
-            <span class="text-sm text-stone-500">← Previous project</span>
-            <span class="mt-1 block font-serif text-2xl group-hover:text-moss-600">{older.data.title}</span>
-          </a>
-        ) : (
-          <span />
-        )
-      }
-      {
-        newer && (
-          <a href={`/portfolio/${newer.id}`} class="group rounded-lg p-4 text-right hover:bg-stone-100">
-            <span class="text-sm text-stone-500">Next project →</span>
-            <span class="mt-1 block font-serif text-2xl group-hover:text-moss-600">{newer.data.title}</span>
-          </a>
-        )
-      }
-    </nav>
+    {
+      recommendations.length > 0 && (
+        <section class="container-page mt-16 border-t border-stone-200 pt-10">
+          <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3 sm:mb-8">
+            <h2 class="text-4xl sm:text-5xl">{heading}</h2>
+            <nav aria-label="Browse projects" class="flex flex-col items-start gap-1 text-moss-600 sm:items-end">
+              <a href="/portfolio" class="font-semibold hover:text-moss-700">See all projects →</a>
+              {services.map((slug) => (
+                <a href={`/portfolio?service=${slug}`} class="text-sm font-medium hover:text-moss-700">
+                  {serviceName(slug)} →
+                </a>
+              ))}
+            </nav>
+          </div>
+          <Carousel
+            id="project-list"
+            label={heading}
+            item="project"
+            class="auto-cols-[80cqw] px-[10cqw] [&>li]:snap-center sm:scroll-pl-[10cqw] sm:[&>li]:snap-start sm:auto-cols-[calc((80cqw-1.25rem)/2)] lg:auto-cols-[calc((80cqw-2.5rem)/3)]"
+          >
+            {recommendations.map((other) => (
+              <li><ProjectCard project={other} relatedServices={services} /></li>
+            ))}
+          </Carousel>
+        </section>
+      )
+    }
   </article>
 
   <CallToAction title="Inspired?" />

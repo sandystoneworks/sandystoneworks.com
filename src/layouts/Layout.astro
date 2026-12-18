@@ -5,6 +5,7 @@ import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
+import BannerPreloader from '../components/BannerPreloader.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
@@ -57,5 +58,6 @@ const ogImage = await getImage({ src: image, width: 1200, format: 'jpg' });
       <slot />
     </main>
     <Footer />
+    <BannerPreloader />
   </body>
 </html>

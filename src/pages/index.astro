@@ -5,7 +5,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import CallToAction from '../components/CallToAction.astro';
 import { home, site, testimonials } from '../data/site';
 import { getProjects } from '../lib/projects';
-import hero from '../assets/site/hero.webp';
+import { banners, bannerProps } from '../lib/banners';
 import logo from '../assets/site/logo-circle.webp';
 import sandyKneeling from '../assets/site/sandy-kneeling-view.webp';
 import sandyMixer from '../assets/site/sandy-mixer.webp';
@@ -18,12 +18,9 @@ const featured = [...projects.filter((p) => p.data.featured), ...projects.filter
   <!-- On desktop the hero photo continues behind the intro. -->
   <div class="relative isolate mb-section overflow-hidden bg-black text-white">
     <Image
-      src={hero}
+      {...bannerProps(banners.home)}
+      data-banner
       alt="Stonemason Sandy kneeling on a flagstone patio, fitting a stone"
-      widths={[640, 1024, 1500]}
-      width={1500}
-      sizes="100vw"
-      quality={70}
       loading="eager"
       fetchpriority="high"
       class="hero-photo absolute inset-0 -z-10 h-dvh w-full object-cover md:h-full md:object-[center_90%]"

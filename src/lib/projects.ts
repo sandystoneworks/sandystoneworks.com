@@ -21,6 +21,20 @@ export async function getProjects(): Promise<Project[]> {
   return projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** Rank by shared services, preserving the newest-first order from getProjects() for ties. */
+export function getRelatedProjects(current: Project, projects: Project[]): Project[] {
+  const services = new Set(current.data.services);
+  return projects
+    .filter((project) => project.id !== current.id)
+    .map((project) => ({
+      project,
+      shared: project.data.services.filter((service) => services.has(service)).length,
+    }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .map(({ project }) => project);
+}
+
 /** Every image file in the project's folder, sorted by file name. */
 function getFolderImages(project: Project): ImageMetadata[] {
   const prefix = `/src/content/projects/${project.id}/`;

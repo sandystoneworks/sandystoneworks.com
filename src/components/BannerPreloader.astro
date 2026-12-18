@@ -1,0 +1,47 @@
+---
+import { banners, bannerSrcset } from '../lib/banners';
+
+const srcsets = await Promise.all(Object.values(banners).map(bannerSrcset));
+---
+
+{srcsets.map((srcset) => <template data-banner-srcset={srcset}></template>)}
+
+<script>
+  const requested = new Set<string>();
+
+  function preload(srcset: string) {
+    const { connection } = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    if (connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')) return;
+    if (requested.has(srcset)) return;
+
+    requested.add(srcset);
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.onerror = () => requested.delete(srcset);
+    image.sizes = '100vw';
+    image.srcset = srcset;
+  }
+
+  // ClientRouter keeps this script alive across navigations.
+  function warmMainBanners() {
+    const current = document.querySelector<HTMLImageElement>('img[data-banner]');
+    if (current) requested.add(current.srcset);
+    document.querySelectorAll<HTMLTemplateElement>('template[data-banner-srcset]').forEach((item) => {
+      preload(item.dataset.bannerSrcset!);
+    });
+  }
+
+  if (document.readyState === 'complete') warmMainBanners();
+  else window.addEventListener('load', warmMainBanners, { once: true });
+
+  function warmProject(event: Event) {
+    if (!(event.target instanceof Element)) return;
+    const card = event.target.closest<HTMLAnchorElement>('a[data-banner-srcset]');
+    if (card) preload(card.dataset.bannerSrcset!);
+  }
+
+  document.addEventListener('pointerover', warmProject);
+  document.addEventListener('focusin', warmProject);
+</script>

@@ -9,7 +9,7 @@ import CallToAction from '../components/CallToAction.astro';
 import CardOverlay from '../components/CardOverlay.astro';
 import Carousel from '../components/Carousel.astro';
 import { services } from '../data/services';
-import heroImage from '../assets/site/about-banner.webp';
+import { banners } from '../lib/banners';
 import portrait from '../assets/site/about-portrait.webp';
 import saw from '../assets/site/about-saw.webp';
 import mixer from '../assets/site/about-mixer.webp';
@@ -50,7 +50,7 @@ const bioHtml = (await markdown.render(bio)).code;
   <PageHero
     compact
     title="About"
-    image={heroImage}
+    image={banners.about}
     alt="Sandy Macdonald, kneeling on an in-progress slate patio adjusting a stone"
     position="center 54%"
   />

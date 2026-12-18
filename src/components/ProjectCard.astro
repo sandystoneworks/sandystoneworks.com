@@ -1,26 +1,31 @@
 ---
 import { Image } from 'astro:assets';
 import CardOverlay from './CardOverlay.astro';
+import { serviceName } from '../data/services';
+import { bannerSrcset } from '../lib/banners';
 import { getCover, getPhotos, type Project } from '../lib/projects';
 
 interface Props {
   project: Project;
   eager?: boolean;
+  relatedServices?: string[];
 }
 
-const { project, eager = false } = Astro.props;
+const { project, eager = false, relatedServices = [] } = Astro.props;
 const { title, location, services, summary } = project.data;
+const sharedServices = services.filter((slug) => relatedServices.includes(slug));
 const photoCount = getPhotos(project).length;
+const cover = getCover(project);
 ---
 
 <article
-  class="relative overflow-hidden rounded-xl bg-stone-900 shadow-md"
+  class="@container relative overflow-hidden rounded-xl bg-stone-900 shadow-md"
   data-project
   data-services={services.join(' ')}
 >
-  <a href={`/portfolio/${project.id}`} data-preview-card class="group block">
+  <a href={`/portfolio/${project.id}`} data-preview-card data-banner-srcset={await bannerSrcset(cover)} class="group block">
     <Image
-      src={getCover(project)}
+      src={cover}
       alt=""
       widths={[480, 720, 960]}
       width={960}
@@ -28,7 +33,7 @@ const photoCount = getPhotos(project).length;
       loading={eager ? 'eager' : 'lazy'}
       class="aspect-4/5 w-full object-cover"
     />
-    <CardOverlay description={summary} class="p-5 sm:p-6">
+    <CardOverlay description={summary} tags={sharedServices.map(serviceName)} class="p-5 sm:p-6">
       <h3 class="mt-1 text-2xl">{title}</h3>
       <p class="mt-1 text-sm text-white/75">
         {location}{location && ' · '}{photoCount} photos

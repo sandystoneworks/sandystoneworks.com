@@ -5,7 +5,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { services } from '../../data/services';
 import { getProjects } from '../../lib/projects';
-import heroImage from '../../assets/site/portfolio-banner.webp';
+import { banners } from '../../lib/banners';
 
 const projects = await getProjects();
 const usedServices = services.filter((s) => projects.some((p) => p.data.services.includes(s.slug)));
@@ -16,7 +16,7 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
   description="Recent stonework projects by Sandy Stoneworks: flagstone patios, pathways, drystack walls, stone stairs and more in Victoria and Pender Island, BC."
   overlayHeader
 >
-  <PageHero compact title="Portfolio" image={heroImage} />
+  <PageHero compact title="Portfolio" image={banners.portfolio} />
 
   <section class="mb-section">
     <div class="container-page">
