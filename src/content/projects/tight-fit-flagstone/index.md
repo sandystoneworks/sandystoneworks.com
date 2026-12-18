@@ -11,6 +11,9 @@ photos:
   - 1000001214.webp
   - 1000001220.webp
   - 1000001217.webp
+captions:
+  - photo: 1000001214.webp
+    caption: test caption
 featured: false
 draft: false
 ---
