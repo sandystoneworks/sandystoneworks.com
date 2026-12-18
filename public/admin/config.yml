@@ -41,7 +41,7 @@ output:
 
 editor:
   # Only hides the inline pane; Netlify previews open in a separate tab.
-  preview: false
+  preview: true
 
 collections:
   - name: projects
