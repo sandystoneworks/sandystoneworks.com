@@ -63,40 +63,6 @@ collections:
         field: date
         direction: descending
     fields:
-      - name: title
-        label: Project title
-        widget: string
-        hint: e.g. “Oak Bay Flagstone Patio”. This also becomes the page address.
-      - name: date
-        label: Date completed
-        widget: datetime
-        type: date
-        format: YYYY-MM-DD
-        hint: Projects are listed newest first.
-      - name: location
-        label: Location
-        widget: string
-        required: false
-        hint: e.g. “Oak Bay, Victoria, BC” or “Pender Island, BC”
-      - name: summary
-        label: Short summary
-        widget: text
-        hint: One or two sentences. Shown at the top of the project page and in Google results.
-      - name: services
-        label: Services
-        widget: relation
-        collection: pages
-        file: services
-        value_field: '{{services.*.slug}}'
-        display_fields: ['{{services.*.name}}']
-        multiple: true
-        required: false
-        hint: Used for the filter buttons on the Portfolio page.
-      - name: photos
-        label: Photos
-        widget: image
-        multiple: true
-        hint: Add as many photos as you like (you can select several at once). Drag to change the order.
       - name: cover
         label: Cover photo
         widget: image
@@ -114,11 +80,45 @@ collections:
           - { label: Centre, value: center }
           - { label: Lower middle, value: lower }
           - { label: Bottom, value: bottom }
+      - name: title
+        label: Project title
+        widget: string
+        hint: e.g. “Oak Bay Flagstone Patio”. This also becomes the page address.
+      - name: location
+        label: Location
+        widget: string
+        required: false
+        hint: e.g. “Oak Bay, Victoria, BC” or “Pender Island, BC”
+      - name: date
+        label: Date completed
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: Projects are listed newest first.
+      - name: services
+        label: Services
+        widget: relation
+        collection: pages
+        file: services
+        value_field: '{{services.*.slug}}'
+        display_fields: ['{{services.*.name}}']
+        multiple: true
+        required: false
+        hint: Used for the filter buttons on the Portfolio page.
+      - name: summary
+        label: Short summary
+        widget: text
+        hint: One or two sentences. Shown at the top of the project page and in Google results.
       - name: body
         label: Write-up
         widget: richtext
         required: false
         hint: Describe the project, e.g. the stone used, challenges, what the client wanted.
+      - name: photos
+        label: Photos
+        widget: image
+        multiple: true
+        hint: Add as many photos as you like (you can select several at once). Drag to change the order.
       - name: captions
         label: Photo captions
         label_singular: Caption
