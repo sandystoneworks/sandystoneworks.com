@@ -1,6 +1,6 @@
 ---
 cover: 1000001002.webp
-bannerCrop: upper
+bannerCrop: center
 title: Tight fit blast rock
 location: Uplands
 date: 2026-09-01
