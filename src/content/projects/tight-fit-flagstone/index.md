@@ -17,3 +17,7 @@ captions:
 featured: false
 draft: false
 ---
+
+Write up image
+
+![](6457125212578753666.webp)
