@@ -1,0 +1,135 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Gallery from '../../../components/Gallery.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import { banners } from '../../../lib/banners';
+import { getProjects, type Project } from '../../../lib/projects';
+import {
+  formatNewsDate,
+  getNews,
+  getNewsCover,
+  getNewsPhotos,
+  renderNewsBodyHtml,
+  type NewsPost,
+} from '../../../lib/news';
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: NewsPost;
+}
+
+const { post } = Astro.props;
+const { title, summary, date, bannerCrop, featuredProjects: featuredSlugs } = post.data;
+const cover = getNewsCover(post);
+const heroImage = cover ?? banners.portfolio;
+const bodyHtml = await renderNewsBodyHtml(post);
+const photos = getNewsPhotos(post);
+
+const allProjects = await getProjects();
+const projectsById = new Map(allProjects.map((p) => [p.id, p]));
+const featuredProjects = featuredSlugs
+  .map((slug) => projectsById.get(slug))
+  .filter((p): p is Project => Boolean(p));
+
+const bannerPosition = {
+  top: 'center 0%',
+  upper: 'center 25%',
+  center: 'center 50%',
+  lower: 'center 75%',
+  bottom: 'center 100%',
+}[bannerCrop];
+
+const isDeployPreview = Boolean(process.env.CONTEXT && process.env.CONTEXT !== 'production');
+---
+
+<Layout title={title} description={summary} image={cover} overlayHeader>
+  <PageHero title={title} image={heroImage} position={bannerPosition} compact={!cover}>
+    <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
+      <div>
+        <dt class="sr-only">Published</dt>
+        <dd>
+          <time datetime={date.toISOString().slice(0, 10)}>{formatNewsDate(date)}</time>
+        </dd>
+      </div>
+      {
+        photos.length > 0 && (
+          <div>
+            <dt class="sr-only">Gallery photos</dt>
+            <dd>{photos.length} {photos.length === 1 ? 'photo' : 'photos'}</dd>
+          </div>
+        )
+      }
+    </dl>
+  </PageHero>
+
+  <article class="mb-section">
+    <div class="container-page max-w-3xl">
+      {
+        isDeployPreview && (
+          <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-moss-700 px-5 py-3.5 text-sm text-stone-100 shadow-sm">
+            <span>
+              <strong>Newsletter draft preview</strong> — A test email is sent automatically when you save changes.
+            </span>
+            <span class="flex flex-wrap items-center gap-4">
+              <a href={`/news/${post.id}/email.html`} target="_blank" rel="noopener" class="font-semibold underline hover:text-white">
+                View email layout ↗
+              </a>
+              <a href="https://resend.com/broadcasts" target="_blank" rel="noopener" class="font-semibold underline hover:text-white">
+                Resend Broadcasts ↗
+              </a>
+            </span>
+          </div>
+        )
+      }
+
+      <div class="prose prose-lg prose-stone max-w-none prose-headings:font-serif prose-a:text-moss-700 prose-a:underline-offset-2 hover:prose-a:text-moss-600">
+        {summary && <p class="lead">{summary}</p>}
+        <Fragment set:html={bodyHtml} />
+      </div>
+    </div>
+
+    {
+      featuredProjects.length > 0 && (
+        <section class="container-page mt-14 max-w-5xl border-t border-stone-300 pt-10">
+          <h2 class="text-3xl sm:text-4xl">Featured Projects</h2>
+          <div
+            class:list={[
+              'mt-6 grid gap-5',
+              featuredProjects.length === 1
+                ? 'max-w-md'
+                : featuredProjects.length === 2
+                  ? 'sm:grid-cols-2'
+                  : 'sm:grid-cols-2 lg:grid-cols-3',
+            ]}
+          >
+            {featuredProjects.map((project) => <ProjectCard project={project} />)}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      photos.length > 0 && (
+        <section class="container-page mt-14 max-w-5xl border-t border-stone-300 pt-10">
+          <h2 class="mb-6 text-3xl sm:text-4xl">Photo Gallery</h2>
+          <Gallery photos={photos} title={title} />
+        </section>
+      )
+    }
+
+    <div class="container-page mt-14 max-w-3xl border-t border-stone-300 pt-8">
+      <a href="/news/" class="font-semibold text-moss-600 hover:text-moss-700">← All news &amp; updates</a>
+    </div>
+  </article>
+
+  <CallToAction title="Have a project in mind?" />
+</Layout>

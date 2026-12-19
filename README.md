@@ -9,7 +9,8 @@ through [Sveltia CMS](https://sveltiacms.app).
 2. Click **Sign In with GitHub**.
 3. Choose what to edit from the menu on the left:
    - **Projects**: the portfolio.
-   - **Pages & settings**: contact details, home page text, testimonials and the About page.
+   - **News & Newsletter**: client newsletters and updates published under `/news/`.
+   - **Pages & settings**: contact details, newsletter email settings, home page text, testimonials and the About page.
 4. Click **Save** to create or update a draft. The live website stays as it is.
 5. When **Checking for Preview** changes to **View Preview**, open the link.
    For contact details, follow **Contact** from the preview home page.
@@ -32,6 +33,17 @@ through [Sveltia CMS](https://sveltiacms.app).
 Leave **Hide from portfolio** off while drafting. Turning it on removes the project page
 from the preview, so check the preview's Portfolio listing instead. Publish to take the page offline.
 Upload photos inside the project form; standalone Asset Library changes can go straight to production.
+
+### Sending a newsletter
+
+1. Open **News & Newsletter** and click **New Newsletter**.
+2. Fill in the **Subject / Title**, **Issue date**, and **Short summary** (used as the inbox preview text).
+3. Write the letter in **Newsletter content**. You can link to website pages (e.g. `/portfolio/relaxed-flagstone-patio` or `/contact`) and insert photos inline — fill in the image **Title** if you'd like a caption underneath it.
+4. Optionally add a **Header photo**, pick **Featured portfolio projects**, or upload a **Photo gallery** at the bottom.
+5. Click **Save**. Each time you save changes to a draft, Netlify builds a preview and automatically sends a `[Preview]` test email to the configured test address.
+6. You can also use the **Send preview email** and **Email preview ↗** buttons in the bottom-right bar of the editor at any time.
+7. Once happy, click **Publish Entry**. The post goes live at `/news/<slug>/` and a **draft broadcast** is created automatically in Resend.
+8. Click **Resend Broadcasts ↗** in the editor (or the link in the ready-to-send email) to review and send the broadcast to your client list. Editing the post later in Sveltia CMS updates the website page only and will never re-send a sent broadcast.
 
 ## For developers
 
@@ -85,7 +97,9 @@ it from any projects before deleting it.
 
 | What | File |
 | --- | --- |
-| Contact details, home page text, testimonials | `src/data/settings.json` (editable in the CMS) |
+| Contact details, home page text, testimonials, newsletter settings | `src/data/settings.json` (editable in the CMS) |
+| Newsletters / updates | `src/content/news/`, `src/pages/news/`, `src/lib/newsletter-email.ts` |
+| Newsletter Resend sync & preview function | `netlify/plugins/resend-newsletter/`, `netlify/functions/send-preview.mjs` |
 | About page text | `src/content/pages/about.md` (editable in the CMS) |
 | CMS configuration | `public/admin/config.yml` |
 | Services list and images | `src/data/service-list.json`, `src/assets/services/` |
@@ -124,4 +138,16 @@ The CMS signs in with GitHub, using Netlify as the OAuth provider:
 3. In Netlify, open the project and go to **Project configuration → Security → OAuth →
    Install provider → GitHub**, and paste both values.
 4. Give each editor's GitHub account **Write** access to the repository.
+
+### Newsletter setup (Resend + Netlify)
+
+Set these environment variables in Netlify (**Project configuration → Environment variables**):
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Yes | Full-access Resend API key (starts with `re_`). |
+| `RESEND_SEGMENT_ID` | Yes (for broadcasts) | Resend Segment ID for the client list (from **Audiences / Segments** in Resend). |
+| `NEWSLETTER_TEST_EMAIL` | Optional | Default recipient for automatic draft test emails (falls back to `newsletter.testEmail` or `contact.email` in `src/data/settings.json`). |
+| `NEWSLETTER_FROM` | Optional | Override sender header (defaults to `Sandy Stoneworks <sandy@sandystoneworks.com>` from `settings.json`). |
+| `NEWSLETTER_REPLY_TO` | Optional | Override reply-to email (defaults to `sandystoneworks@gmail.com` from `settings.json`). |
 

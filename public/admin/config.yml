@@ -143,6 +143,94 @@ collections:
         default: false
         required: false
 
+  - name: news
+    label: News & Newsletter
+    label_singular: Newsletter
+    description: 'Updates and client newsletters posted under /news/. Every time you save a draft with new changes, a test email is sent automatically. Once you click Publish Entry, a draft broadcast is created in [Resend Broadcasts](https://resend.com/broadcasts) ready for you to send.'
+    icon: mail
+    folder: src/content/news
+    path: '{{slug}}/index'
+    preview_path: '/news/{{dirname}}/'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    summary: '{{title}} · {{date | date("MMM D, YYYY")}}'
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - name: title
+        label: Subject / Title
+        widget: string
+        hint: Used as both the email subject line and the title on /news/. This also becomes the page address.
+      - name: date
+        label: Issue date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: Newsletters are listed newest first.
+      - name: summary
+        label: Short summary / Email preview text
+        widget: text
+        hint: One or two sentences shown in inbox previews before the email is opened, and on the /news/ page.
+      - name: cover
+        label: Header photo (optional)
+        widget: image
+        required: false
+        hint: Optional wide photo shown at the top of the email and /news/ page. Big photos from a phone are resized automatically.
+      - name: bannerCrop
+        label: Header photo crop
+        widget: select
+        required: false
+        default: center
+        hint: On the website page, the header banner is a wide strip. Choose which part of the header photo to keep in view.
+        options:
+          - { label: Top, value: top }
+          - { label: Upper middle, value: upper }
+          - { label: Centre, value: center }
+          - { label: Lower middle, value: lower }
+          - { label: Bottom, value: bottom }
+      - name: body
+        label: Newsletter content
+        widget: richtext
+        hint: Write your letter here. Use the link button to link to website pages (e.g. /portfolio/relaxed-flagstone-patio or /contact) and the image button to insert photos in context — fill in the image Title if you’d like a caption underneath it.
+      - name: featuredProjects
+        label: Featured portfolio projects (optional)
+        widget: relation
+        collection: projects
+        value_field: '{{slug}}'
+        display_fields: ['{{title}}']
+        search_fields: ['title', 'location']
+        multiple: true
+        required: false
+        hint: Optional. Pick 1–3 projects from your Portfolio to showcase as cards with links in both the email and the /news/ post.
+      - name: photos
+        label: Photo gallery (optional)
+        widget: image
+        multiple: true
+        required: false
+        hint: Optional photo gallery shown at the bottom of the email and web post. You can select several photos at once and drag to reorder them.
+      - name: captions
+        label: Gallery photo captions
+        label_singular: Caption
+        widget: list
+        required: false
+        collapsed: true
+        hint: Optional. Add a caption to any photo in the bottom photo gallery.
+        summary: '{{fields.caption}}'
+        fields:
+          - { name: photo, label: Photo, widget: image }
+          - { name: caption, label: Caption, widget: string }
+      - name: draft
+        label: Hide from /news/
+        hint: Leave off while drafting so preview builds and test emails work. Turning this on hides the post from /news/ and skips creating a Resend broadcast.
+        widget: boolean
+        default: false
+        required: false
+
   - name: pages
     label: Pages & settings
     icon: settings
@@ -176,6 +264,17 @@ collections:
               - { name: email, label: Email address, widget: string }
               - { name: location, label: Based in, widget: string }
               - { name: serviceArea, label: Service area, widget: string }
+          - name: newsletter
+            label: Newsletter email settings
+            widget: object
+            collapsed: true
+            hint: Used for test emails and Resend broadcasts. Send newsletters from [Resend Broadcasts](https://resend.com/broadcasts).
+            fields:
+              - { name: fromName, label: Sender name, widget: string, default: Sandy Stoneworks }
+              - { name: fromEmail, label: Sender email, widget: string, default: sandy@sandystoneworks.com, hint: Must be on a domain verified in Resend (e.g. sandy@sandystoneworks.com). }
+              - { name: replyTo, label: Reply-to email, widget: string, default: sandystoneworks@gmail.com, hint: Client replies to the newsletter go to this address. }
+              - { name: testEmail, label: Test email recipient, widget: string, required: false, hint: Where automatic draft test emails are sent. Falls back to the contact email if left empty. }
+              - { name: mailingAddress, label: Footer mailing address (CASL), widget: string, hint: Physical mailing address or PO Box shown in the newsletter footer (required by Canadian anti-spam law). }
 
       - name: services
         label: Services

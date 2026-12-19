@@ -3,7 +3,7 @@
 (() => {
   const RAW_BASE = 'https://raw.githubusercontent.com/sandystoneworks/sandystoneworks.com/main/';
   // Keep in sync with the `folder` of collections in config.yml that store photos next to each entry
-  const COLLECTION_FOLDERS = { projects: 'src/content/projects' };
+  const COLLECTION_FOLDERS = { projects: 'src/content/projects', news: 'src/content/news' };
 
   const style = document.createElement('style');
   style.textContent = `

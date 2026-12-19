@@ -7,7 +7,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://sandystoneworks.com',
   trailingSlash: 'ignore',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.endsWith('/email.html') && !page.endsWith('/email.json'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

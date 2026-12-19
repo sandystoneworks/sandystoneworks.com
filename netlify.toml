@@ -25,3 +25,16 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/news/*/email.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/news/*/email.json"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[plugins]]
+  package = "./netlify/plugins/resend-newsletter"

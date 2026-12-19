@@ -18,5 +18,12 @@
       "quote": "What doesn’t this guy do? As well as building beautiful rock walls and patios for us he also build us an amazing pond as a feature piece. Great communication, good pricing and all jobs quoted came in as quoted. Friendly and above all when we had questions about the work he returned (after the job was done) and answered them for us. Get this guy quick for any projects you have. As well he attended timber framing school and can build stand alone gorgeous stand alone structures. Cannot give more than 5 stars but every star was well earned!",
       "name": "Alex Langran"
     }
-  ]
+  ],
+  "newsletter": {
+    "fromName": "Sandy Stoneworks",
+    "fromEmail": "sandy@sandystoneworks.com",
+    "replyTo": "sandystoneworks@gmail.com",
+    "testEmail": "sandystoneworks@gmail.com",
+    "mailingAddress": "Victoria, BC, Canada"
+  }
 }

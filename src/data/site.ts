@@ -15,6 +15,21 @@ const settingsSchema = z.object({
     intro: z.string(),
   }),
   testimonials: z.array(z.object({ quote: z.string(), name: z.string() })).default([]),
+  newsletter: z
+    .object({
+      fromName: z.string().default('Sandy Stoneworks'),
+      fromEmail: z.string().default('sandy@sandystoneworks.com'),
+      replyTo: z.string().default('sandystoneworks@gmail.com'),
+      testEmail: z.string().default(''),
+      mailingAddress: z.string().default('Victoria, BC, Canada'),
+    })
+    .default({
+      fromName: 'Sandy Stoneworks',
+      fromEmail: 'sandy@sandystoneworks.com',
+      replyTo: 'sandystoneworks@gmail.com',
+      testEmail: '',
+      mailingAddress: 'Victoria, BC, Canada',
+    }),
 });
 
 const settings = settingsSchema.parse(rawSettings);
@@ -29,6 +44,7 @@ export const site = {
 
 export const home = settings.home;
 export const testimonials = settings.testimonials;
+export const newsletter = settings.newsletter;
 
 export const nav = [
   { href: '/', label: 'Home' },

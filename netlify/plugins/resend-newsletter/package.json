@@ -1,0 +1,6 @@
+{
+  "name": "resend-newsletter",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs"
+}

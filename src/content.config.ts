@@ -30,6 +30,27 @@ const projects = defineCollection({
     }),
 });
 
+const news = defineCollection({
+  loader: glob({
+    base: './src/content/news',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      summary: z.string(),
+      cover: image().optional(),
+      bannerCrop: z.enum(['top', 'upper', 'center', 'lower', 'bottom']).default('center'),
+      featuredProjects: z.array(z.string()).default([]),
+      // Bottom gallery photos in display order (distinct from inline rich-text photos).
+      photos: z.array(image()).default([]),
+      captions: z.array(z.object({ photo: image(), caption: z.string() })).default([]),
+      draft: z.boolean().default(false),
+    }),
+});
+
 const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '*.md' }),
   schema: z.object({
@@ -41,4 +62,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { projects, pages };
+export const collections = { projects, news, pages };
