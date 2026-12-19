@@ -36,19 +36,22 @@ const news = defineCollection({
     pattern: '*/index.md',
     generateId: ({ entry }) => entry.split('/')[0],
   }),
-  schema: ({ image }) =>
-    z.object({
+  schema: ({ image }) => {
+    const photoRef = z.union([image(), z.url()]);
+    return z.object({
       title: z.string(),
-      date: z.coerce.date(),
-      summary: z.string(),
-      cover: image().optional(),
+      // Drafts saved before picking a date can have an empty string; fall back to today.
+      date: z.preprocess((v) => (v === '' || v == null ? new Date() : v), z.coerce.date()),
+      summary: z.string().default(''),
+      cover: photoRef.optional(),
       bannerCrop: z.enum(['top', 'upper', 'center', 'lower', 'bottom']).default('center'),
       featuredProjects: z.array(z.string()).default([]),
       // Bottom gallery photos in display order (distinct from inline rich-text photos).
-      photos: z.array(image()).default([]),
-      captions: z.array(z.object({ photo: image(), caption: z.string() })).default([]),
+      photos: z.array(photoRef).default([]),
+      captions: z.array(z.object({ photo: photoRef, caption: z.string() })).default([]),
       draft: z.boolean().default(false),
-    }),
+    });
+  },
 });
 
 const pages = defineCollection({

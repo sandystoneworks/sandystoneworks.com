@@ -1,9 +1,14 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
-import type { Photo } from '../lib/projects';
+
+interface GalleryPhoto {
+  image: ImageMetadata | string;
+  caption?: string;
+}
 
 interface Props {
-  photos: Photo[];
+  photos: GalleryPhoto[];
   title: string;
 }
 
@@ -11,11 +16,22 @@ const { photos, title } = Astro.props;
 
 const items = await Promise.all(
   photos.map(async (photo, i) => {
+    const alt = photo.caption ?? `${title}, photo ${i + 1} of ${photos.length}`;
+    if (typeof photo.image === 'string') {
+      return {
+        image: photo.image,
+        caption: photo.caption,
+        isRemote: true as const,
+        full: photo.image,
+        width: 1600,
+        height: 1067,
+        alt,
+      };
+    }
     const full = await getImage({ src: photo.image, width: Math.min(photo.image.width, 1600), quality: 70 });
     const width = Number(full.attributes.width ?? photo.image.width);
     const height = Math.round((width / photo.image.width) * photo.image.height);
-    const alt = photo.caption ?? `${title}, photo ${i + 1} of ${photos.length}`;
-    return { ...photo, full: full.src, width, height, alt };
+    return { image: photo.image, caption: photo.caption, isRemote: false as const, full: full.src, width, height, alt };
   }),
 );
 ---
@@ -30,15 +46,26 @@ const items = await Promise.all(
         data-caption={item.caption}
         class="group mb-4 block break-inside-avoid overflow-hidden rounded-lg bg-stone-200"
       >
-        <Image
-          src={item.image}
-          alt={item.alt}
-          widths={[400, 640, 900]}
-          width={900}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          loading={i < 3 ? 'eager' : 'lazy'}
-          class="w-full transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90"
-        />
+        {
+          item.isRemote ? (
+            <img
+              src={item.image}
+              alt={item.alt}
+              loading={i < 3 ? 'eager' : 'lazy'}
+              class="w-full transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90"
+            />
+          ) : (
+            <Image
+              src={item.image}
+              alt={item.alt}
+              widths={[400, 640, 900]}
+              width={900}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              loading={i < 3 ? 'eager' : 'lazy'}
+              class="w-full transition duration-500 group-hover:scale-[1.03] group-hover:opacity-90"
+            />
+          )
+        }
         {item.caption && <span class="block px-3 py-2 text-sm text-stone-600">{item.caption}</span>}
       </a>
     ))

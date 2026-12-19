@@ -2,9 +2,16 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
-import type { Photo } from './projects';
 
 export type NewsPost = CollectionEntry<'news'>;
+export type NewsImageRef = ImageMetadata | string;
+
+export interface NewsPhoto {
+  image: NewsImageRef;
+  caption?: string;
+}
+
+const photoKey = (ref: NewsImageRef) => (typeof ref === 'string' ? ref : ref.src);
 
 const newsPhotoModules = import.meta.glob<ImageMetadata>(
   '/src/content/news/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
@@ -32,16 +39,16 @@ export async function getNews(): Promise<NewsPost[]> {
 }
 
 /** Bottom gallery photos in the order listed in front matter. */
-export function getNewsPhotos(post: NewsPost): Photo[] {
+export function getNewsPhotos(post: NewsPost): NewsPhoto[] {
   const { photos, captions } = post.data;
   return photos.map((image) => ({
     image,
-    caption: captions.find((c) => c.photo.src === image.src)?.caption,
+    caption: captions.find((c) => photoKey(c.photo) === photoKey(image))?.caption,
   }));
 }
 
 /** Optional cover photo: explicit `cover` field, or the first gallery photo. */
-export function getNewsCover(post: NewsPost): ImageMetadata | undefined {
+export function getNewsCover(post: NewsPost): NewsImageRef | undefined {
   return post.data.cover ?? getNewsPhotos(post)[0]?.image;
 }
 
@@ -167,6 +174,14 @@ export async function renderNewsBodyHtml(post: NewsPost): Promise<string> {
       return `<figure class="not-prose my-8">${inner}${figcaption}</figure>`;
     },
   );
+
+  // Style native `<figure>` / `<figcaption>` blocks emitted by Sveltia CMS's rich text editor
+  html = html
+    .replace(/<figure\b[^>]*>/gi, '<figure class="not-prose my-8">')
+    .replace(
+      /<figcaption\b[^>]*>/gi,
+      '<figcaption class="mt-2.5 text-center text-sm text-stone-600">',
+    );
 
   // Also optimize any remaining inline <img> tags that weren't standalone paragraphs
   html = await replaceAsync(html, /<img\b[^>]*>/gi, async (match) => {

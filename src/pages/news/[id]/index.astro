@@ -30,7 +30,9 @@ interface Props {
 const { post } = Astro.props;
 const { title, summary, date, bannerCrop, featuredProjects: featuredSlugs } = post.data;
 const cover = getNewsCover(post);
-const heroImage = cover ?? banners.portfolio;
+const localCover = cover && typeof cover !== 'string' ? cover : undefined;
+const remoteCover = typeof post.data.cover === 'string' ? post.data.cover : undefined;
+const heroImage = localCover ?? banners.portfolio;
 const bodyHtml = await renderNewsBodyHtml(post);
 const photos = getNewsPhotos(post);
 
@@ -51,8 +53,8 @@ const bannerPosition = {
 const isDeployPreview = Boolean(process.env.CONTEXT && process.env.CONTEXT !== 'production');
 ---
 
-<Layout title={title} description={summary} image={cover} overlayHeader>
-  <PageHero title={title} image={heroImage} position={bannerPosition} compact={!cover}>
+<Layout title={title} description={summary} image={localCover} overlayHeader>
+  <PageHero title={title} image={heroImage} position={bannerPosition} compact={!localCover}>
     <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
       <div>
         <dt class="sr-only">Published</dt>
@@ -88,6 +90,16 @@ const isDeployPreview = Boolean(process.env.CONTEXT && process.env.CONTEXT !== '
               </a>
             </span>
           </div>
+        )
+      }
+
+      {
+        remoteCover && (
+          <img
+            src={remoteCover}
+            alt={title}
+            class="mb-8 w-full rounded-2xl bg-stone-200 shadow-sm"
+          />
         )
       }
 

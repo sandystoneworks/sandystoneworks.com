@@ -44,15 +44,24 @@ const posts = await getNews();
                     <a href={`/news/${post.id}/`} class="group grid sm:grid-cols-[16rem_1fr]">
                       {cover && (
                         <div class="overflow-hidden bg-stone-900 sm:h-full">
-                          <Image
-                            src={cover}
-                            alt=""
-                            widths={[400, 640, 900]}
-                            width={640}
-                            sizes="(min-width: 640px) 16rem, 100vw"
-                            loading={i < 3 ? 'eager' : 'lazy'}
-                            class="aspect-16/10 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:aspect-auto"
-                          />
+                          {typeof cover === 'string' ? (
+                            <img
+                              src={cover}
+                              alt=""
+                              loading={i < 3 ? 'eager' : 'lazy'}
+                              class="aspect-16/10 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:aspect-auto"
+                            />
+                          ) : (
+                            <Image
+                              src={cover}
+                              alt=""
+                              widths={[400, 640, 900]}
+                              width={640}
+                              sizes="(min-width: 640px) 16rem, 100vw"
+                              loading={i < 3 ? 'eager' : 'lazy'}
+                              class="aspect-16/10 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:aspect-auto"
+                            />
+                          )}
                         </div>
                       )}
                       <div class:list={['flex flex-col justify-center p-6 sm:p-8', !cover && 'sm:col-span-2']}>

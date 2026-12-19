@@ -104,6 +104,19 @@ async function toEmailJpeg(
   };
 }
 
+async function toEmailImage(
+  image: ImageMetadata | string,
+  assetOrigin: string,
+  maxWidth = 1080,
+  quality = 82,
+): Promise<{ url: string; width: number }> {
+  if (typeof image === 'string') {
+    return { url: absolutizeUrl(image, assetOrigin), width: 536 };
+  }
+  const jpeg = await toEmailJpeg(image, assetOrigin, maxWidth, quality);
+  return { url: jpeg.url, width: Math.min(jpeg.width, 536) };
+}
+
 async function replaceAsync(
   input: string,
   regex: RegExp,
@@ -164,6 +177,29 @@ async function renderEmailBodyHtml(
 
       const captionHtml = caption
         ? `<p style="margin:8px 0 0 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${COLORS.textSubtle};text-align:center;font-style:italic;">${escapeHtml(caption)}</p>`
+        : '';
+
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+    },
+  );
+
+  // Convert `<figure>` blocks emitted by Sveltia CMS's rich text editor into email-safe tables.
+  html = await replaceAsync(
+    html,
+    /<figure\b[^>]*>([\s\S]*?)<\/figure>/gi,
+    async (match) => {
+      const inner = match[1];
+      const imgMatch = inner.match(/<img\b[^>]*>/i);
+      const captionMatch = inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i);
+      const linkMatch = inner.match(/<a\b[^>]*>/i);
+
+      if (!imgMatch) return inner;
+      const attrs = parseHtmlAttributes(imgMatch[0]);
+      const imgHtml = await renderEmailImage(post.id, attrs, assetOrigin);
+      const linkedImg = linkMatch ? `${linkMatch[0]}${imgHtml}</a>` : imgHtml;
+      const caption = (captionMatch?.[1] ?? attrs.title ?? '').replace(/<[^>]+>/g, '').trim();
+      const captionHtml = caption
+        ? `<p style="margin:8px 0 0 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${COLORS.textSubtle};text-align:center;font-style:italic;">${caption}</p>`
         : '';
 
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
@@ -259,6 +295,13 @@ function renderPlainText(
   }
 
   const rawBody = (post.body ?? '')
+    // Convert Sveltia rich-text <figure> blocks into readable text notes
+    .replace(/<figure\b[^>]*>([\s\S]*?)<\/figure>/gi, (_m, inner) => {
+      const caption = inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1]?.replace(/<[^>]+>/g, '').trim();
+      const alt = inner.match(/\balt="([^"]*)"/i)?.[1]?.trim();
+      const label = caption || alt || '';
+      return label ? `\n[Photo: ${label}]\n` : '\n';
+    })
     // Convert Markdown images with captions into readable text notes
     .replace(/!\[([^\]]*)\]\([^)\s]+(?:\s+"([^"]*)")?\)/g, (_m, alt, title) => {
       const label = (title || alt || '').trim();
@@ -269,7 +312,8 @@ function renderPlainText(
       const abs = absolutizeUrl(url, CANONICAL_SITE);
       return `${label} (${abs})`;
     })
-    // Strip simple Markdown formatting symbols
+    // Strip any remaining inline HTML tags and simple Markdown formatting symbols
+    .replace(/<[^>]+>/g, '')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
@@ -329,7 +373,7 @@ export async function buildNewsletterEmail(
   const wordmarkUrl = new URL(wordmarkOut.src, `${assetOrigin}/`).toString();
 
   const cover = post.data.cover
-    ? await toEmailJpeg(post.data.cover, assetOrigin, 1120, 82)
+    ? await toEmailImage(post.data.cover, assetOrigin, 1120, 82)
     : undefined;
 
   const bodyHtml = await renderEmailBodyHtml(post, assetOrigin, linkOrigin);
@@ -382,14 +426,14 @@ export async function buildNewsletterEmail(
     ? (
         await Promise.all(
           galleryPhotos.map(async (photo, i) => {
-            const jpeg = await toEmailJpeg(photo.image, assetOrigin, 1080, 82);
+            const img = await toEmailImage(photo.image, assetOrigin, 1080, 82);
             const alt = photo.caption ?? `${post.data.title}, photo ${i + 1}`;
             return `
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
                 <tr>
                   <td style="padding:0;">
                     <a href="${escapeHtml(webUrl)}" style="display:block;text-decoration:none;">
-                      <img src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="536" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:8px;" />
+                      <img src="${escapeHtml(img.url)}" alt="${escapeHtml(alt)}" width="${img.width}" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:8px;" />
                     </a>
                     ${
                       photo.caption

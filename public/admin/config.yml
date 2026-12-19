@@ -171,6 +171,7 @@ collections:
         widget: datetime
         type: date
         format: YYYY-MM-DD
+        default: '{{now}}'
         hint: Newsletters are listed newest first.
       - name: summary
         label: Short summary / Email preview text
