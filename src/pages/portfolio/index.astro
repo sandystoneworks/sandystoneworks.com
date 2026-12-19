@@ -36,7 +36,7 @@ const usedServices = services.filter((s) => projects.some((p) => p.data.services
         }
       </div>
 
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-project-grid>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-project-grid data-preview-list>
         {projects.map((project, i) => <ProjectCard project={project} eager={i < 3} />)}
       </div>
       <p data-empty hidden class="mt-10 text-stone-600">

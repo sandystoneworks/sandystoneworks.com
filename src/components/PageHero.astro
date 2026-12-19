@@ -15,18 +15,18 @@ const { title, image, alt = '', position = 'center', compact = false } = Astro.p
 ---
 
 <section class:list={[
-  'relative isolate mb-section flex items-end overflow-hidden bg-stone-900 text-white',
-  compact ? 'min-h-[40svh]' : 'min-h-[22rem] sm:min-h-[28rem]',
+  'relative isolate mb-section flex items-end overflow-hidden bg-stone-900 text-white ',
+  compact ? 'min-h-[clamp(16rem,75vw,24rem)]' : 'min-h-[22rem] sm:min-h-[28rem]',
 ]}>
   <!-- Clip the fixed photo to the scrolling banner and size it to the banner's actual height. -->
-  <div class="absolute inset-0 -z-10 [clip-path:inset(0)] [container-type:size]">
+  <div class="absolute inset-0 -z-10 [clip-path:inset(0)] [container-type:size] ">
     <Image
       {...bannerProps(image)}
       data-banner
       alt={alt}
       loading="eager"
       fetchpriority="high"
-      class="absolute top-0 left-0 size-full object-cover motion-safe:fixed motion-safe:h-[100cqh]"
+      class="absolute top-0 left-0 size-full object-cover motion-safe:fixed motion-safe:h-[100cqh] "
       style={`object-position: ${position}`}
     />
   </div>

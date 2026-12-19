@@ -34,17 +34,28 @@ const hasTags = tags.length > 0;
 </div>
 
 <script>
-  let preview: Element | null = null;
+  const mobile = matchMedia('(width < 40rem)');
+  // Fractional card edges can round down when clipped by a grid or carousel.
+  const threshold = 0.995;
+  const observer = new IntersectionObserver((entries) => {
+    if (!mobile.matches) return;
+    for (const { target, intersectionRatio, isIntersecting } of entries) {
+      if (!isIntersecting || intersectionRatio < threshold) continue;
 
-  // Keep the preview open when native scrolling cancels the pointer gesture.
-  document.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary) return;
-    const next = event.pointerType === 'touch' && event.target instanceof Element
-      ? event.target.closest('[data-preview-card]')
-      : null;
-    if (next === preview) return;
-    preview?.removeAttribute('data-preview');
-    preview = next;
-    preview?.setAttribute('data-preview', '');
-  });
+      const list = target.closest('[data-preview-list]');
+      list?.querySelector('[data-preview]')?.removeAttribute('data-preview');
+      target.setAttribute('data-preview', '');
+    }
+  }, { threshold });
+
+  function updatePreviews() {
+    observer.disconnect();
+    for (const card of document.querySelectorAll('[data-preview-card]')) {
+      if (mobile.matches) observer.observe(card);
+      else card.removeAttribute('data-preview');
+    }
+  }
+
+  document.addEventListener('astro:page-load', updatePreviews);
+  mobile.addEventListener('change', updatePreviews);
 </script>

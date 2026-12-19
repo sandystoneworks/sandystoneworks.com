@@ -26,6 +26,7 @@ const { id, label, item, class: layout } = Astro.props;
   </div>
   <ul
     id={id}
+    data-preview-list
     aria-label={label}
     class:list={[
       'grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-5 scroll-px-5 motion-safe:scroll-smooth sm:gap-5 sm:px-8 sm:scroll-px-8 @2xl:snap-none',
