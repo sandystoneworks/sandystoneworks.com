@@ -1,0 +1,49 @@
+/* Stylesheet for the Sveltia CMS live preview pane, served at /admin/preview.css.
+   It pulls in the site's real styles; only CMS-specific additions live here.
+   Email preview rules are appended from src/lib/email-styles.ts. */
+@import "./global.css";
+@source "../../public/admin/previews.js";
+
+/* Sveltia wraps `widgetFor()` output in a labelled section; show just the content. */
+[data-cms-body] section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[data-cms-body] section > h4:first-child {
+  display: none;
+}
+
+[data-key-path]:hover:not(:has([data-key-path]:hover)) {
+  background-color: rgb(79 99 70 / 0.12);
+  outline: 1px dashed rgb(79 99 70 / 0.45);
+  outline-offset: 2px;
+}
+
+/* Preview toolbar (not part of the site or email). */
+.cms-mode-bar {
+  @apply sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-white/10 bg-stone-900/95 px-4 py-2.5 text-xs text-stone-50 backdrop-blur;
+}
+
+.cms-mode-tab {
+  @apply cursor-pointer rounded-full px-3 py-1 font-semibold text-stone-200 transition-colors hover:text-white;
+}
+
+.cms-mode-tab[aria-pressed="true"] {
+  @apply bg-moss-600 text-white;
+}
+
+/* The site's base styles add heading tracking that the email doesn't have. */
+.ssw-email :is(h1, h2, h3) {
+  letter-spacing: normal;
+  text-wrap: wrap;
+}
+
+.ssw-email-container {
+  margin: 0 auto;
+}
+
+.ssw-email {
+  min-height: 100vh;
+}

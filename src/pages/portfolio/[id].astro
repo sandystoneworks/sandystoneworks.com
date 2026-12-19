@@ -78,10 +78,7 @@ const bannerPosition = {
             <ul class="mt-3 flex flex-wrap gap-2">
               {services.map((slug) => (
                 <li>
-                  <a
-                    href={`/portfolio?service=${slug}`}
-                    class="inline-block rounded-full bg-stone-200 px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-300"
-                  >
+                  <a href={`/portfolio?service=${slug}`} class="service-tag">
                     {serviceName(slug)}
                   </a>
                 </li>

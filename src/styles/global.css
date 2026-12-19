@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Warm, stone-inspired palette */
   --color-stone-50: #f7f7f2;
@@ -119,6 +119,10 @@
 
 @utility btn-ghost {
   @apply btn border border-current hover:bg-white/10;
+}
+
+@utility service-tag {
+  @apply inline-block rounded-full bg-stone-200 px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-300;
 }
 
 @media (prefers-reduced-motion: reduce) {

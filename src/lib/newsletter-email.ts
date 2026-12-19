@@ -2,6 +2,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import wordmarkWhite from '../assets/site/wordmark-white.webp';
 import { newsletter, site } from '../data/site';
+import { EMAIL_COLORS, EMAIL_FONTS, inline } from './email-styles';
 import { getCover, getProjects, type Project } from './projects';
 import {
   decodeHtmlEntities,
@@ -37,22 +38,7 @@ export interface NewsletterEmailPayload {
 const RESEND_BROADCASTS_URL = 'https://resend.com/broadcasts';
 const CANONICAL_SITE = 'https://sandystoneworks.com';
 
-const COLORS = {
-  bg: '#eeeee7',
-  card: '#ffffff',
-  border: '#ddded4',
-  headerBg: '#242426',
-  text: '#242426',
-  textMuted: '#535357',
-  textSubtle: '#77777c',
-  moss: '#4f6346',
-  mossDark: '#35452f',
-  softBg: '#f7f7f2',
-};
-
-const FONT_SANS =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const FONT_SERIF = "Georgia, 'Times New Roman', serif";
+const COLORS = EMAIL_COLORS;
 
 /**
  * Determine where generated email assets (JPEG/PNG) will be served from.
@@ -159,7 +145,7 @@ async function renderEmailBodyHtml(
   html = html.replace(/<a\b([^>]*)>/gi, (full) => {
     const attrs = parseHtmlAttributes(full);
     const href = absolutizeUrl(attrs.href ?? '#', linkOrigin);
-    return `<a href="${escapeHtml(href)}" style="color:${COLORS.moss};text-decoration:underline;font-weight:600;">`;
+    return `<a href="${escapeHtml(href)}" style="${inline('link')}">`;
   });
 
   // Render standalone image paragraphs (with optional link + optional caption from title).
@@ -176,10 +162,10 @@ async function renderEmailBodyHtml(
       const linkedImg = openLink ? `${openLink}${imgHtml}${closeLink}` : imgHtml;
 
       const captionHtml = caption
-        ? `<p style="margin:8px 0 0 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${COLORS.textSubtle};text-align:center;font-style:italic;">${escapeHtml(caption)}</p>`
+        ? `<p style="${inline('caption')}">${escapeHtml(caption)}</p>`
         : '';
 
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('figure')}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
     },
   );
 
@@ -199,10 +185,10 @@ async function renderEmailBodyHtml(
       const linkedImg = linkMatch ? `${linkMatch[0]}${imgHtml}</a>` : imgHtml;
       const caption = (captionMatch?.[1] ?? attrs.title ?? '').replace(/<[^>]+>/g, '').trim();
       const captionHtml = caption
-        ? `<p style="margin:8px 0 0 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${COLORS.textSubtle};text-align:center;font-style:italic;">${caption}</p>`
+        ? `<p style="${inline('caption')}">${caption}</p>`
         : '';
 
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('figure')}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
     },
   );
 
@@ -215,43 +201,16 @@ async function renderEmailBodyHtml(
 
   // Inline-style standard Markdown elements for email clients.
   html = html
-    .replace(
-      /<h1\b[^>]*>/gi,
-      `<h1 style="margin:28px 0 12px 0;font-family:${FONT_SERIF};font-size:26px;line-height:1.25;font-weight:700;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<h2\b[^>]*>/gi,
-      `<h2 style="margin:28px 0 12px 0;font-family:${FONT_SERIF};font-size:22px;line-height:1.3;font-weight:700;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<h3\b[^>]*>/gi,
-      `<h3 style="margin:22px 0 8px 0;font-family:${FONT_SERIF};font-size:18px;line-height:1.35;font-weight:700;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<h4\b[^>]*>/gi,
-      `<h4 style="margin:18px 0 8px 0;font-family:${FONT_SANS};font-size:16px;line-height:1.4;font-weight:700;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<p>/gi,
-      `<p style="margin:0 0 16px 0;font-family:${FONT_SANS};font-size:16px;line-height:1.65;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<ul\b[^>]*>/gi,
-      `<ul style="margin:0 0 18px 0;padding-left:22px;font-family:${FONT_SANS};font-size:16px;line-height:1.65;color:${COLORS.text};">`,
-    )
-    .replace(
-      /<ol\b[^>]*>/gi,
-      `<ol style="margin:0 0 18px 0;padding-left:22px;font-family:${FONT_SANS};font-size:16px;line-height:1.65;color:${COLORS.text};">`,
-    )
-    .replace(/<li\b[^>]*>/gi, `<li style="margin:0 0 8px 0;">`)
-    .replace(
-      /<blockquote\b[^>]*>/gi,
-      `<blockquote style="margin:20px 0;padding:12px 18px;border-left:3px solid ${COLORS.moss};background-color:${COLORS.softBg};color:${COLORS.textMuted};font-style:italic;">`,
-    )
-    .replace(
-      /<hr\s*\/?>/gi,
-      `<hr style="border:0;border-top:1px solid ${COLORS.border};margin:28px 0;" />`,
-    );
+    .replace(/<h1\b[^>]*>/gi, `<h1 style="${inline('h1')}">`)
+    .replace(/<h2\b[^>]*>/gi, `<h2 style="${inline('h2')}">`)
+    .replace(/<h3\b[^>]*>/gi, `<h3 style="${inline('h3')}">`)
+    .replace(/<h4\b[^>]*>/gi, `<h4 style="${inline('h4')}">`)
+    .replace(/<p>/gi, `<p style="${inline('p')}">`)
+    .replace(/<ul\b[^>]*>/gi, `<ul style="${inline('ul')}">`)
+    .replace(/<ol\b[^>]*>/gi, `<ol style="${inline('ol')}">`)
+    .replace(/<li\b[^>]*>/gi, `<li style="${inline('li')}">`)
+    .replace(/<blockquote\b[^>]*>/gi, `<blockquote style="${inline('blockquote')}">`)
+    .replace(/<hr\s*\/?>/gi, `<hr style="${inline('hr')}" />`);
 
   return html;
 }
@@ -268,11 +227,11 @@ async function renderEmailImage(
   if (metadata) {
     const jpeg = await toEmailJpeg(metadata, assetOrigin, 1080, 82);
     const displayWidth = Math.min(jpeg.width, 536);
-    return `<img data-email-img="1" src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="${displayWidth}" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:8px;" />`;
+    return `<img data-email-img="1" src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="${displayWidth}" style="${inline('photo')}" />`;
   }
 
   const resolvedUrl = absolutizeUrl(rawSrc, assetOrigin);
-  return `<img data-email-img="1" src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(alt)}" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:8px;" />`;
+  return `<img data-email-img="1" src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(alt)}" style="${inline('photo')}" />`;
 }
 
 function renderPlainText(
@@ -392,26 +351,26 @@ export async function buildNewsletterEmail(
             const projectCover = await toEmailJpeg(getCover(project), assetOrigin, 1080, 80);
             const projectUrl = `${linkOrigin}/portfolio/${project.id}`;
             return `
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;border:1px solid ${COLORS.border};border-radius:10px;overflow:hidden;background-color:${COLORS.softBg};">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('project')}">
                 <tr>
                   <td style="padding:0;">
                     <a href="${escapeHtml(projectUrl)}" style="display:block;text-decoration:none;">
-                      <img src="${escapeHtml(projectCover.url)}" alt="${escapeHtml(project.data.title)}" width="534" style="display:block;width:100%;max-width:100%;height:auto;border:0;" />
+                      <img src="${escapeHtml(projectCover.url)}" alt="${escapeHtml(project.data.title)}" width="534" style="${inline('projectImage')}" />
                     </a>
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:18px 20px 20px 20px;">
-                    <h3 style="margin:0 0 4px 0;font-family:${FONT_SERIF};font-size:20px;line-height:1.3;color:${COLORS.text};">
-                      <a href="${escapeHtml(projectUrl)}" style="color:${COLORS.text};text-decoration:none;">${escapeHtml(project.data.title)}</a>
+                  <td style="${inline('projectBody')}">
+                    <h3 style="${inline('projectTitle')}">
+                      <a href="${escapeHtml(projectUrl)}" style="${inline('projectTitleLink')}">${escapeHtml(project.data.title)}</a>
                     </h3>
                     ${
                       project.data.location
-                        ? `<p style="margin:0 0 10px 0;font-family:${FONT_SANS};font-size:13px;color:${COLORS.textSubtle};">${escapeHtml(project.data.location)}</p>`
+                        ? `<p style="${inline('projectLocation')}">${escapeHtml(project.data.location)}</p>`
                         : ''
                     }
-                    <p style="margin:0 0 14px 0;font-family:${FONT_SANS};font-size:15px;line-height:1.55;color:${COLORS.textMuted};">${escapeHtml(project.data.summary)}</p>
-                    <a href="${escapeHtml(projectUrl)}" style="display:inline-block;padding:10px 18px;border-radius:999px;background-color:${COLORS.moss};color:#ffffff;font-family:${FONT_SANS};font-size:14px;font-weight:600;text-decoration:none;">View project &rarr;</a>
+                    <p style="${inline('projectSummary')}">${escapeHtml(project.data.summary)}</p>
+                    <a href="${escapeHtml(projectUrl)}" style="${inline('button')}">View project &rarr;</a>
                   </td>
                 </tr>
               </table>`;
@@ -429,15 +388,15 @@ export async function buildNewsletterEmail(
             const img = await toEmailImage(photo.image, assetOrigin, 1080, 82);
             const alt = photo.caption ?? `${post.data.title}, photo ${i + 1}`;
             return `
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('galleryItem')}">
                 <tr>
                   <td style="padding:0;">
                     <a href="${escapeHtml(webUrl)}" style="display:block;text-decoration:none;">
-                      <img src="${escapeHtml(img.url)}" alt="${escapeHtml(alt)}" width="${img.width}" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:8px;" />
+                      <img src="${escapeHtml(img.url)}" alt="${escapeHtml(alt)}" width="${img.width}" style="${inline('photo')}" />
                     </a>
                     ${
                       photo.caption
-                        ? `<p style="margin:8px 0 0 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${COLORS.textSubtle};text-align:center;font-style:italic;">${escapeHtml(photo.caption)}</p>`
+                        ? `<p style="${inline('caption')}">${escapeHtml(photo.caption)}</p>`
                         : ''
                     }
                   </td>
@@ -465,7 +424,7 @@ export async function buildNewsletterEmail(
         ? `
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;background-color:#35452f;border-radius:10px;">
             <tr>
-              <td style="padding:14px 20px;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:#f7f7f2;">
+              <td style="padding:14px 20px;font-family:${EMAIL_FONTS.sans};font-size:13px;line-height:1.5;color:#f7f7f2;">
                 <strong style="color:#ffffff;">Test Preview</strong> &mdash; This preview was sent automatically from your draft.
                 <br />
                 <a href="${escapeHtml(previewWebUrl)}" style="color:#d6e3cc;text-decoration:underline;font-weight:600;">View web preview</a>
@@ -484,25 +443,25 @@ export async function buildNewsletterEmail(
   <meta name="x-apple-disable-message-reformatting" />
   <title>${escapeHtml(post.data.title)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:${COLORS.bg};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+<body style="${inline('page')};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLORS.bg};">
     ${escapeHtml(post.data.summary)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${COLORS.bg};">
     <tr>
-      <td align="center" style="padding:24px 12px 40px 12px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
+      <td align="center" style="${inline('frame')}">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('container')}">
           <tr>
             <td style="padding:0;">
               ${previewBanner}
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('card')}">
                 <!-- Masthead -->
                 <tr>
-                  <td align="center" style="background-color:${COLORS.headerBg};padding:26px 28px 22px 28px;">
+                  <td align="center" style="${inline('masthead')}">
                     <a href="${escapeHtml(linkOrigin)}" style="display:inline-block;text-decoration:none;">
-                      <img src="${escapeHtml(wordmarkUrl)}" alt="${escapeHtml(site.name)}" width="220" style="display:block;width:220px;max-width:100%;height:auto;border:0;" />
+                      <img src="${escapeHtml(wordmarkUrl)}" alt="${escapeHtml(site.name)}" width="220" style="${inline('wordmark')}" />
                     </a>
-                    <p style="margin:10px 0 0 0;font-family:${FONT_SANS};font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#b9bac2;">
+                    <p style="${inline('dateline')}">
                       ${escapeHtml(formattedDate)} &middot; ${escapeHtml(site.location)}
                     </p>
                   </td>
@@ -513,7 +472,7 @@ export async function buildNewsletterEmail(
                     ? `<!-- Cover photo -->
                 <tr>
                   <td style="padding:0;">
-                    <img src="${escapeHtml(cover.url)}" alt="${escapeHtml(post.data.title)}" width="600" style="display:block;width:100%;max-width:100%;height:auto;border:0;" />
+                    <img src="${escapeHtml(cover.url)}" alt="${escapeHtml(post.data.title)}" width="600" style="${inline('cover')}" />
                   </td>
                 </tr>`
                     : ''
@@ -521,13 +480,13 @@ export async function buildNewsletterEmail(
 
                 <!-- Main content -->
                 <tr>
-                  <td style="padding:32px 32px 12px 32px;">
-                    <h1 style="margin:0 0 12px 0;font-family:${FONT_SERIF};font-size:30px;line-height:1.2;font-weight:700;color:${COLORS.text};">
+                  <td style="${inline('content')}">
+                    <h1 style="${inline('title')}">
                       ${escapeHtml(post.data.title)}
                     </h1>
                     ${
                       post.data.summary
-                        ? `<p style="margin:0 0 24px 0;font-family:${FONT_SANS};font-size:17px;line-height:1.55;color:${COLORS.textMuted};">${escapeHtml(post.data.summary)}</p>`
+                        ? `<p style="${inline('summary')}">${escapeHtml(post.data.summary)}</p>`
                         : ''
                     }
                     ${bodyHtml}
@@ -538,8 +497,8 @@ export async function buildNewsletterEmail(
                   featuredProjectsHtml
                     ? `<!-- Featured projects -->
                 <tr>
-                  <td style="padding:8px 32px 12px 32px;">
-                    <h2 style="margin:8px 0 16px 0;padding-top:20px;border-top:1px solid ${COLORS.border};font-family:${FONT_SERIF};font-size:22px;line-height:1.3;color:${COLORS.text};">
+                  <td style="${inline('section')}">
+                    <h2 style="${inline('sectionHeading')}">
                       Featured Projects
                     </h2>
                     ${featuredProjectsHtml}
@@ -552,8 +511,8 @@ export async function buildNewsletterEmail(
                   galleryHtml
                     ? `<!-- Photo gallery -->
                 <tr>
-                  <td style="padding:8px 32px 16px 32px;">
-                    <h2 style="margin:8px 0 16px 0;padding-top:20px;border-top:1px solid ${COLORS.border};font-family:${FONT_SERIF};font-size:22px;line-height:1.3;color:${COLORS.text};">
+                  <td style="${inline('section')}">
+                    <h2 style="${inline('sectionHeading')}">
                       Photos
                     </h2>
                     ${galleryHtml}
@@ -564,12 +523,12 @@ export async function buildNewsletterEmail(
 
                 <!-- Warm sign-off / Contact CTA -->
                 <tr>
-                  <td style="padding:12px 32px 32px 32px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${COLORS.softBg};border:1px solid ${COLORS.border};border-radius:10px;">
+                  <td style="${inline('ctaWrap')}">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline('cta')}">
                       <tr>
-                        <td style="padding:20px 22px;font-family:${FONT_SANS};font-size:15px;line-height:1.55;color:${COLORS.textMuted};">
-                          <strong style="color:${COLORS.text};">Have a project in mind, or know someone who does?</strong><br />
-                          Simply reply to this email, call <a href="tel:${escapeHtml(site.phone)}" style="color:${COLORS.moss};text-decoration:underline;font-weight:600;">${escapeHtml(site.phone)}</a>, or visit <a href="${escapeHtml(linkOrigin)}/contact" style="color:${COLORS.moss};text-decoration:underline;font-weight:600;">sandystoneworks.com/contact</a>.
+                        <td style="${inline('ctaText')}">
+                          <strong style="${inline('ctaStrong')}">Have a project in mind, or know someone who does?</strong><br />
+                          Simply reply to this email, call <a href="tel:${escapeHtml(site.phone)}" style="${inline('link')}">${escapeHtml(site.phone)}</a>, or visit <a href="${escapeHtml(linkOrigin)}/contact" style="${inline('link')}">sandystoneworks.com/contact</a>.
                         </td>
                       </tr>
                     </table>
@@ -580,21 +539,21 @@ export async function buildNewsletterEmail(
               <!-- Footer -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="padding:22px 16px 0 16px;font-family:${FONT_SANS};font-size:12px;line-height:1.7;color:${COLORS.textSubtle};">
-                    <p style="margin:0 0 6px 0;">
-                      <a href="${escapeHtml(mode === 'preview' ? previewWebUrl : webUrl)}" style="color:${COLORS.textMuted};text-decoration:underline;">View this update on the website</a>
+                  <td align="center" style="${inline('footer')}">
+                    <p style="${inline('footerParagraph')}">
+                      <a href="${escapeHtml(mode === 'preview' ? previewWebUrl : webUrl)}" style="${inline('footerLink')}">View this update on the website</a>
                       &nbsp;&middot;&nbsp;
-                      <a href="${escapeHtml(linkOrigin)}/portfolio" style="color:${COLORS.textMuted};text-decoration:underline;">Portfolio</a>
+                      <a href="${escapeHtml(linkOrigin)}/portfolio" style="${inline('footerLink')}">Portfolio</a>
                       &nbsp;&middot;&nbsp;
-                      <a href="${escapeHtml(linkOrigin)}/contact" style="color:${COLORS.textMuted};text-decoration:underline;">Contact</a>
+                      <a href="${escapeHtml(linkOrigin)}/contact" style="${inline('footerLink')}">Contact</a>
                     </p>
-                    <p style="margin:0 0 6px 0;">
+                    <p style="${inline('footerParagraph')}">
                       ${escapeHtml(site.name)} &middot; ${escapeHtml(site.serviceArea)}<br />
                       ${escapeHtml(mailingAddress)} &middot; ${escapeHtml(site.phone)}
                     </p>
                     <p style="margin:0;">
                       You’re receiving this occasional update as a past client or contact of ${escapeHtml(site.name)}.<br />
-                      <a href="${unsubscribeHref}" style="color:${COLORS.textMuted};text-decoration:underline;">${unsubscribeLabel}</a>
+                      <a href="${unsubscribeHref}" style="${inline('footerLink')}">${unsubscribeLabel}</a>
                     </p>
                   </td>
                 </tr>

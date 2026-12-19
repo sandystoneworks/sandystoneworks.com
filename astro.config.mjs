@@ -9,7 +9,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap({
-      filter: (page) => !page.endsWith('/email.html') && !page.endsWith('/email.json'),
+      filter: (page) =>
+        !page.includes('/admin/') && !page.endsWith('/email.html') && !page.endsWith('/email.json'),
     }),
   ],
   vite: {
