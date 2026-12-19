@@ -1,7 +1,7 @@
 ---
 title: Subject line
 date: 2026-12-18
-summary: short summary here
+summary: short summary here test edit
 bannerCrop: center
 featuredProjects:
   - beach-drive-granite-veneer
