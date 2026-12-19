@@ -20,6 +20,20 @@ publish_mode: preview
 site_url: https://sandystoneworks-com.netlify.app
 display_url: https://sandystoneworks-com.netlify.app
 
+app_title: Sandy Stoneworks
+logo:
+  src: /admin/logo.webp
+  show_in_header: true
+
+theme:
+  colors:
+    accent:
+      light: '#4f6346'
+      dark: '#a3b18a'
+    neutral: '#78716c'
+    background: '#242426'
+  border_radius: 8
+
 # Shared uploads (project photos are stored in each project's own folder instead).
 media_folder: /src/assets/uploads
 public_folder: /src/assets/uploads
@@ -40,8 +54,8 @@ output:
   omit_empty_optional_fields: true
 
 editor:
-  # Only hides the inline pane; Netlify previews open in a separate tab.
-  preview: true
+  # Off by default (e.g. for settings files); enabled with custom live previews on `projects` and `news`.
+  preview: false
 
 collections:
   - name: projects
@@ -49,6 +63,8 @@ collections:
     label_singular: Project
     description: Portfolio projects. Each one gets its own page under /portfolio/.
     icon: photo_library
+    editor:
+      preview: true
     folder: src/content/projects
     path: '{{slug}}/index'
     preview_path: '/portfolio/{{dirname}}/'
@@ -94,6 +110,7 @@ collections:
         widget: datetime
         type: date
         format: YYYY-MM-DD
+        default: '{{now}}'
         hint: Projects are listed newest first.
       - name: services
         label: Services
@@ -113,6 +130,9 @@ collections:
         label: Write-up
         widget: richtext
         required: false
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image]
+        image_fields: [src, caption, alt, link]
         hint: Describe the project, e.g. the stone used, challenges, what the client wanted.
       - name: photos
         label: Photos
@@ -148,6 +168,8 @@ collections:
     label_singular: Newsletter
     description: 'Updates and client newsletters posted under /news/. Every time you save a draft with new changes, a test email is sent automatically. Once you click Publish Entry, a draft broadcast is created in [Resend Broadcasts](https://resend.com/broadcasts) ready for you to send.'
     icon: mail
+    editor:
+      preview: true
     folder: src/content/news
     path: '{{slug}}/index'
     preview_path: '/news/{{dirname}}/'
@@ -166,38 +188,29 @@ collections:
         label: Subject / Title
         widget: string
         hint: Used as both the email subject line and the title on /news/. This also becomes the page address.
+      - name: summary
+        label: Short summary / Email preview text
+        widget: text
+        hint: One or two sentences shown in inbox previews before the email is opened, and on the /news/ page.
+      - name: body
+        label: Newsletter content
+        widget: richtext
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image, hr]
+        image_fields: [src, caption, alt, link]
+        hint: Write your letter here. Click the Link button and start typing a project name to link to pages on the site, or click the Image button to drop in photos (use the Caption box for a caption underneath).
       - name: date
         label: Issue date
         widget: datetime
         type: date
         format: YYYY-MM-DD
         default: '{{now}}'
-        hint: Newsletters are listed newest first.
-      - name: summary
-        label: Short summary / Email preview text
-        widget: text
-        hint: One or two sentences shown in inbox previews before the email is opened, and on the /news/ page.
+        hint: Defaults to today. Newsletters are listed newest first.
       - name: cover
         label: Header photo (optional)
         widget: image
         required: false
         hint: Optional wide photo shown at the top of the email and /news/ page. Big photos from a phone are resized automatically.
-      - name: bannerCrop
-        label: Header photo crop
-        widget: select
-        required: false
-        default: center
-        hint: On the website page, the header banner is a wide strip. Choose which part of the header photo to keep in view.
-        options:
-          - { label: Top, value: top }
-          - { label: Upper middle, value: upper }
-          - { label: Centre, value: center }
-          - { label: Lower middle, value: lower }
-          - { label: Bottom, value: bottom }
-      - name: body
-        label: Newsletter content
-        widget: richtext
-        hint: Write your letter here. Use the link button to link to website pages (e.g. /portfolio/relaxed-flagstone-patio or /contact) and the image button to insert photos in context — fill in the image Title if you’d like a caption underneath it.
       - name: featuredProjects
         label: Featured portfolio projects (optional)
         widget: relation
@@ -225,6 +238,18 @@ collections:
         fields:
           - { name: photo, label: Photo, widget: image }
           - { name: caption, label: Caption, widget: string }
+      - name: bannerCrop
+        label: Header photo crop (website banner)
+        widget: select
+        required: false
+        default: center
+        hint: On the /news/ webpage, the header banner is a wide strip. Switch the preview to “Web post” to check the crop live.
+        options:
+          - { label: Top, value: top }
+          - { label: Upper middle, value: upper }
+          - { label: Centre, value: center }
+          - { label: Lower middle, value: lower }
+          - { label: Bottom, value: bottom }
       - name: draft
         label: Hide from /news/
         hint: Leave off while drafting so preview builds and test emails work. Turning this on hides the post from /news/ and skips creating a Resend broadcast.

@@ -127,6 +127,19 @@ async function sendReadyNotification(apiKey, { from, replyTo, to, payload, broad
   });
 }
 
+export const onPreBuild = async ({ constants, utils }) => {
+  if (constants.IS_LOCAL) return;
+  const restored = await utils.cache.restore('node_modules/.astro');
+  console.log(
+    `[resend-newsletter] Astro asset cache ${restored ? 'restored' : 'not found (cold build)'}.`,
+  );
+};
+
+export const onPostBuild = async ({ constants, utils }) => {
+  if (constants.IS_LOCAL) return;
+  await utils.cache.save('node_modules/.astro');
+};
+
 export const onSuccess = async ({ constants, utils }) => {
   if (constants.IS_LOCAL) {
     return;
