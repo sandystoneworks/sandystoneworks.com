@@ -70,7 +70,7 @@ export const emailStyles = {
     padding: "26px 28px 22px 28px",
     textAlign: "center",
   },
-  wordmark: { ...image, width: "220px", margin: "0 auto" },
+  wordmark: { ...image, width: "400px", margin: "0 auto" },
   dateline: {
     margin: "10px 0 0 0",
     fontFamily: f.sans,

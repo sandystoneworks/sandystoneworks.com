@@ -3,6 +3,7 @@ import { getImage } from "astro:assets";
 import wordmarkWhite from "../assets/site/wordmark-white.webp";
 import { newsletter, site } from "../data/site";
 import { EMAIL_COLORS, EMAIL_FONTS, inline } from "./email-styles";
+import { html } from "./html";
 import { getCover, getProjects, type Project } from "./projects";
 import {
   decodeHtmlEntities,
@@ -146,18 +147,18 @@ async function renderEmailBodyHtml(
   if (!body) return "";
 
   const processor = await getMarkdownProcessor();
-  let html = (await processor.render(body)).code;
+  let markup = (await processor.render(body)).code;
 
   // Rewrite relative links to absolute URLs and add inline link styles.
-  html = html.replace(/<a\b([^>]*)>/gi, (full) => {
+  markup = markup.replace(/<a\b([^>]*)>/gi, (full) => {
     const attrs = parseHtmlAttributes(full);
     const href = absolutizeUrl(attrs.href ?? "#", linkOrigin);
-    return `<a href="${escapeHtml(href)}" style="${inline("link")}">`;
+    return html`<a href="${escapeHtml(href)}" style="${inline("link")}">`;
   });
 
   // Render standalone image paragraphs (with optional link + optional caption from title).
-  html = await replaceAsync(
-    html,
+  markup = await replaceAsync(
+    markup,
     /<p>\s*(?:(<a\b[^>]*>)\s*)?(<img\b[^>]*>)\s*(?:(<\/a>)\s*)?<\/p>/gi,
     async (match) => {
       const openLink = match[1] ?? "";
@@ -171,16 +172,16 @@ async function renderEmailBodyHtml(
         : imgHtml;
 
       const captionHtml = caption
-        ? `<p style="${inline("caption")}">${escapeHtml(caption)}</p>`
+        ? html`<p style="${inline("caption")}">${escapeHtml(caption)}</p>`
         : "";
 
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
     },
   );
 
   // Convert `<figure>` blocks emitted by Sveltia CMS's rich text editor into email-safe tables.
-  html = await replaceAsync(
-    html,
+  markup = await replaceAsync(
+    markup,
     /<figure\b[^>]*>([\s\S]*?)<\/figure>/gi,
     async (match) => {
       const inner = match[1];
@@ -198,37 +199,37 @@ async function renderEmailBodyHtml(
         .replace(/<[^>]+>/g, "")
         .trim();
       const captionHtml = caption
-        ? `<p style="${inline("caption")}">${caption}</p>`
+        ? html`<p style="${inline("caption")}">${caption}</p>`
         : "";
 
-      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
     },
   );
 
   // Convert any remaining inline images.
-  html = await replaceAsync(html, /<img\b[^>]*>/gi, async (match) => {
+  markup = await replaceAsync(markup, /<img\b[^>]*>/gi, async (match) => {
     if (match[0].includes('data-email-img="1"')) return match[0];
     const attrs = parseHtmlAttributes(match[0]);
     return renderEmailImage(post.id, attrs, assetOrigin);
   });
 
   // Inline-style standard Markdown elements for email clients.
-  html = html
-    .replace(/<h1\b[^>]*>/gi, `<h1 style="${inline("h1")}">`)
-    .replace(/<h2\b[^>]*>/gi, `<h2 style="${inline("h2")}">`)
-    .replace(/<h3\b[^>]*>/gi, `<h3 style="${inline("h3")}">`)
-    .replace(/<h4\b[^>]*>/gi, `<h4 style="${inline("h4")}">`)
-    .replace(/<p>/gi, `<p style="${inline("p")}">`)
-    .replace(/<ul\b[^>]*>/gi, `<ul style="${inline("ul")}">`)
-    .replace(/<ol\b[^>]*>/gi, `<ol style="${inline("ol")}">`)
-    .replace(/<li\b[^>]*>/gi, `<li style="${inline("li")}">`)
+  markup = markup
+    .replace(/<h1\b[^>]*>/gi, html`<h1 style="${inline("h1")}">`)
+    .replace(/<h2\b[^>]*>/gi, html`<h2 style="${inline("h2")}">`)
+    .replace(/<h3\b[^>]*>/gi, html`<h3 style="${inline("h3")}">`)
+    .replace(/<h4\b[^>]*>/gi, html`<h4 style="${inline("h4")}">`)
+    .replace(/<p>/gi, html`<p style="${inline("p")}">`)
+    .replace(/<ul\b[^>]*>/gi, html`<ul style="${inline("ul")}">`)
+    .replace(/<ol\b[^>]*>/gi, html`<ol style="${inline("ol")}">`)
+    .replace(/<li\b[^>]*>/gi, html`<li style="${inline("li")}">`)
     .replace(
       /<blockquote\b[^>]*>/gi,
-      `<blockquote style="${inline("blockquote")}">`,
+      html`<blockquote style="${inline("blockquote")}">`,
     )
-    .replace(/<hr\s*\/?>/gi, `<hr style="${inline("hr")}" />`);
+    .replace(/<hr\s*\/?>/gi, html`<hr style="${inline("hr")}" />`);
 
-  return html;
+  return markup;
 }
 
 async function renderEmailImage(
@@ -243,11 +244,11 @@ async function renderEmailImage(
   if (metadata) {
     const jpeg = await toEmailJpeg(metadata, assetOrigin, 1080, 82);
     const displayWidth = Math.min(jpeg.width, 536);
-    return `<img data-email-img="1" src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="${displayWidth}" style="${inline("photo")}" />`;
+    return html`<img data-email-img="1" src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="${displayWidth}" style="${inline("photo")}" />`;
   }
 
   const resolvedUrl = absolutizeUrl(rawSrc, assetOrigin);
-  return `<img data-email-img="1" src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(alt)}" style="${inline("photo")}" />`;
+  return html`<img data-email-img="1" src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(alt)}" style="${inline("photo")}" />`;
 }
 
 function renderPlainText(
@@ -379,7 +380,7 @@ export async function buildNewsletterEmail(
               80,
             );
             const projectUrl = `${linkOrigin}/portfolio/${project.id}`;
-            return `
+            return html`
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("project")}">
                 <tr>
                   <td style="padding:0;">
@@ -395,7 +396,7 @@ export async function buildNewsletterEmail(
                     </h3>
                     ${
                       project.data.location
-                        ? `<p style="${inline("projectLocation")}">${escapeHtml(project.data.location)}</p>`
+                        ? html`<p style="${inline("projectLocation")}">${escapeHtml(project.data.location)}</p>`
                         : ""
                     }
                     <p style="${inline("projectSummary")}">${escapeHtml(project.data.summary)}</p>
@@ -416,7 +417,7 @@ export async function buildNewsletterEmail(
           galleryPhotos.map(async (photo, i) => {
             const img = await toEmailImage(photo.image, assetOrigin, 1080, 82);
             const alt = photo.caption ?? `${post.data.title}, photo ${i + 1}`;
-            return `
+            return html`
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("galleryItem")}">
                 <tr>
                   <td style="padding:0;">
@@ -425,7 +426,7 @@ export async function buildNewsletterEmail(
                     </a>
                     ${
                       photo.caption
-                        ? `<p style="${inline("caption")}">${escapeHtml(photo.caption)}</p>`
+                        ? html`<p style="${inline("caption")}">${escapeHtml(photo.caption)}</p>`
                         : ""
                     }
                   </td>
@@ -454,7 +455,7 @@ export async function buildNewsletterEmail(
 
     const previewBanner =
       mode === "preview"
-        ? `
+        ? html`
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;background-color:#35452f;border-radius:10px;">
             <tr>
               <td style="padding:14px 20px;font-family:${EMAIL_FONTS.sans};font-size:13px;line-height:1.5;color:#f7f7f2;">
@@ -468,7 +469,7 @@ export async function buildNewsletterEmail(
           </table>`
         : "";
 
-    return `<!doctype html>
+    return html`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -492,7 +493,7 @@ export async function buildNewsletterEmail(
                 <tr>
                   <td align="center" style="${inline("masthead")}">
                     <a href="${escapeHtml(linkOrigin)}" style="display:inline-block;text-decoration:none;">
-                      <img src="${escapeHtml(wordmarkUrl)}" alt="${escapeHtml(site.name)}" width="220" style="${inline("wordmark")}" />
+                      <img src="${escapeHtml(wordmarkUrl)}" alt="${escapeHtml(site.name)}" style="${inline("wordmark")}" />
                     </a>
                     <p style="${inline("dateline")}">
                       ${escapeHtml(formattedDate)} &middot; ${escapeHtml(site.location)}
@@ -502,7 +503,7 @@ export async function buildNewsletterEmail(
 
                 ${
                   cover
-                    ? `<!-- Cover photo -->
+                    ? html`<!-- Cover photo -->
                 <tr>
                   <td style="padding:0;">
                     <img src="${escapeHtml(cover.url)}" alt="${escapeHtml(post.data.title)}" width="600" style="${inline("cover")}" />
@@ -519,7 +520,7 @@ export async function buildNewsletterEmail(
                     </h1>
                     ${
                       post.data.summary
-                        ? `<p style="${inline("summary")}">${escapeHtml(post.data.summary)}</p>`
+                        ? html`<p style="${inline("summary")}">${escapeHtml(post.data.summary)}</p>`
                         : ""
                     }
                     ${bodyHtml}
@@ -528,7 +529,7 @@ export async function buildNewsletterEmail(
 
                 ${
                   featuredProjectsHtml
-                    ? `<!-- Featured projects -->
+                    ? html`<!-- Featured projects -->
                 <tr>
                   <td style="${inline("section")}">
                     <h2 style="${inline("sectionHeading")}">
@@ -542,7 +543,7 @@ export async function buildNewsletterEmail(
 
                 ${
                   galleryHtml
-                    ? `<!-- Photo gallery -->
+                    ? html`<!-- Photo gallery -->
                 <tr>
                   <td style="${inline("section")}">
                     <h2 style="${inline("sectionHeading")}">
