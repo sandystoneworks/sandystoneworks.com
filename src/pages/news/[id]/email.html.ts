@@ -1,6 +1,6 @@
-import type { APIRoute, GetStaticPaths } from 'astro';
-import { getNews, type NewsPost } from '../../../lib/news';
-import { buildNewsletterEmail } from '../../../lib/newsletter-email';
+import type { APIRoute, GetStaticPaths } from "astro";
+import { getNews, type NewsPost } from "../../../lib/news";
+import { buildNewsletterEmail } from "../../../lib/newsletter-email";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getNews();
@@ -14,6 +14,6 @@ export const GET: APIRoute = async ({ props, site }) => {
   const { post } = props as { post: NewsPost };
   const email = await buildNewsletterEmail(post, site);
   return new Response(email.previewHtml, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 };

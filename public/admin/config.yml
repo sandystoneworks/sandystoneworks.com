@@ -7,11 +7,11 @@ backend:
   repo: sandystoneworks/sandystoneworks.com
   branch: main
   commit_messages:
-    create: 'Add {{collection}} “{{slug}}”'
-    update: 'Update {{collection}} “{{slug}}”'
-    delete: 'Delete {{collection}} “{{slug}}”'
-    uploadMedia: 'Upload “{{path}}”'
-    deleteMedia: 'Delete “{{path}}”'
+    create: "Add {{collection}} “{{slug}}”"
+    update: "Update {{collection}} “{{slug}}”"
+    delete: "Delete {{collection}} “{{slug}}”"
+    uploadMedia: "Upload “{{path}}”"
+    deleteMedia: "Delete “{{path}}”"
 
 # Save to a per-entry pull request. Only Publish Entry merges it into main.
 publish_mode: preview
@@ -28,10 +28,10 @@ logo:
 theme:
   colors:
     accent:
-      light: '#4f6346'
-      dark: '#a3b18a'
-    neutral: '#78716c'
-    background: '#242426'
+      light: "#4f6346"
+      dark: "#a3b18a"
+    neutral: "#78716c"
+    background: "#242426"
   border_radius: 8
 
 # Shared uploads (project photos are stored in each project's own folder instead).
@@ -66,10 +66,10 @@ collections:
     editor:
       preview: true
     folder: src/content/projects
-    path: '{{slug}}/index'
-    preview_path: '/portfolio/{{dirname}}/'
-    media_folder: ''
-    public_folder: ''
+    path: "{{slug}}/index"
+    preview_path: "/portfolio/{{dirname}}/"
+    media_folder: ""
+    public_folder: ""
     create: true
     delete: true
     summary: '{{title}} · {{date | date("MMM YYYY")}}'
@@ -110,15 +110,15 @@ collections:
         widget: datetime
         type: date
         format: YYYY-MM-DD
-        default: '{{now}}'
+        default: "{{now}}"
         hint: Projects are listed newest first.
       - name: services
         label: Services
         widget: relation
         collection: pages
         file: services
-        value_field: '{{services.*.slug}}'
-        display_fields: ['{{services.*.name}}']
+        value_field: "{{services.*.slug}}"
+        display_fields: ["{{services.*.name}}"]
         multiple: true
         required: false
         hint: Used for the filter buttons on the Portfolio page.
@@ -130,7 +130,17 @@ collections:
         label: Write-up
         widget: richtext
         required: false
-        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        buttons:
+          [
+            bold,
+            italic,
+            link,
+            heading-two,
+            heading-three,
+            bulleted-list,
+            numbered-list,
+            quote,
+          ]
         editor_components: [image]
         image_fields: [src, caption, alt, link]
         hint: Describe the project, e.g. the stone used, challenges, what the client wanted.
@@ -146,7 +156,7 @@ collections:
         required: false
         collapsed: true
         hint: Optional. Add a caption to any photo, e.g. “Before” or “Finished patio”.
-        summary: '{{fields.caption}}'
+        summary: "{{fields.caption}}"
         fields:
           - { name: photo, label: Photo, widget: image }
           - { name: caption, label: Caption, widget: string }
@@ -166,15 +176,15 @@ collections:
   - name: news
     label: News & Newsletter
     label_singular: Newsletter
-    description: 'Updates and client newsletters posted under /news/. Every time you save a draft with new changes, a test email is sent automatically. Once you click Publish Entry, a draft broadcast is created in [Resend Broadcasts](https://resend.com/broadcasts) ready for you to send.'
+    description: "Updates and client newsletters posted under /news/. Every time you save a draft with new changes, a test email is sent automatically. Once you click Publish Entry, a draft broadcast is created in [Resend Broadcasts](https://resend.com/broadcasts) ready for you to send."
     icon: mail
     editor:
       preview: true
     folder: src/content/news
-    path: '{{slug}}/index'
-    preview_path: '/news/{{dirname}}/'
-    media_folder: ''
-    public_folder: ''
+    path: "{{slug}}/index"
+    preview_path: "/news/{{dirname}}/"
+    media_folder: ""
+    public_folder: ""
     create: true
     delete: true
     summary: '{{title}} · {{date | date("MMM D, YYYY")}}'
@@ -195,7 +205,17 @@ collections:
       - name: body
         label: Newsletter content
         widget: richtext
-        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        buttons:
+          [
+            bold,
+            italic,
+            link,
+            heading-two,
+            heading-three,
+            bulleted-list,
+            numbered-list,
+            quote,
+          ]
         editor_components: [image, hr]
         image_fields: [src, caption, alt, link]
         hint: Write your letter here. Click the Link button and start typing a project name to link to pages on the site, or click the Image button to drop in photos (use the Caption box for a caption underneath).
@@ -204,7 +224,7 @@ collections:
         widget: datetime
         type: date
         format: YYYY-MM-DD
-        default: '{{now}}'
+        default: "{{now}}"
         hint: Defaults to today. Newsletters are listed newest first.
       - name: cover
         label: Header photo (optional)
@@ -215,9 +235,9 @@ collections:
         label: Featured portfolio projects (optional)
         widget: relation
         collection: projects
-        value_field: '{{slug}}'
-        display_fields: ['{{title}}']
-        search_fields: ['title', 'location']
+        value_field: "{{slug}}"
+        display_fields: ["{{title}}"]
+        search_fields: ["title", "location"]
         multiple: true
         required: false
         hint: Optional. Pick 1–3 projects from your Portfolio to showcase as cards with links in both the email and the /news/ post.
@@ -234,7 +254,7 @@ collections:
         required: false
         collapsed: true
         hint: Optional. Add a caption to any photo in the bottom photo gallery.
-        summary: '{{fields.caption}}'
+        summary: "{{fields.caption}}"
         fields:
           - { name: photo, label: Photo, widget: image }
           - { name: caption, label: Caption, widget: string }
@@ -264,19 +284,24 @@ collections:
       - name: settings
         label: Home page & contact details
         file: src/data/settings.json
-        preview_path: '/'
+        preview_path: "/"
         fields:
           - name: home
             label: Home page
             widget: object
             fields:
-              - { name: headline, label: Headline, widget: string, hint: Shown below the logo. }
+              - {
+                  name: headline,
+                  label: Headline,
+                  widget: string,
+                  hint: Shown below the logo.,
+                }
               - { name: intro, label: Text under headline, widget: text }
           - name: testimonials
             label: Testimonials
             label_singular: Testimonial
             widget: list
-            summary: '{{fields.name}}'
+            summary: "{{fields.name}}"
             hint: Shown on the home page. The section is hidden if there are none.
             fields:
               - { name: quote, label: Quote, widget: text }
@@ -296,16 +321,44 @@ collections:
             collapsed: true
             hint: Used for test emails and Resend broadcasts. Send newsletters from [Resend Broadcasts](https://resend.com/broadcasts).
             fields:
-              - { name: fromName, label: Sender name, widget: string, default: Sandy Stoneworks }
-              - { name: fromEmail, label: Sender email, widget: string, default: sandy@sandystoneworks.com, hint: Must be on a domain verified in Resend (e.g. sandy@sandystoneworks.com). }
-              - { name: replyTo, label: Reply-to email, widget: string, default: sandystoneworks@gmail.com, hint: Client replies to the newsletter go to this address. }
-              - { name: testEmail, label: Test email recipient, widget: string, required: false, hint: Where automatic draft test emails are sent. Falls back to the contact email if left empty. }
-              - { name: mailingAddress, label: Footer mailing address (CASL), widget: string, hint: Physical mailing address or PO Box shown in the newsletter footer (required by Canadian anti-spam law). }
+              - {
+                  name: fromName,
+                  label: Sender name,
+                  widget: string,
+                  default: Sandy Stoneworks,
+                }
+              - {
+                  name: fromEmail,
+                  label: Sender email,
+                  widget: string,
+                  default: sandy@sandystoneworks.com,
+                  hint: Must be on a domain verified in Resend (e.g. sandy@sandystoneworks.com).,
+                }
+              - {
+                  name: replyTo,
+                  label: Reply-to email,
+                  widget: string,
+                  default: sandystoneworks@gmail.com,
+                  hint: Client replies to the newsletter go to this address.,
+                }
+              - {
+                  name: testEmail,
+                  label: Test email recipient,
+                  widget: string,
+                  required: false,
+                  hint: Where automatic draft test emails are sent. Falls back to the contact email if left empty.,
+                }
+              - {
+                  name: mailingAddress,
+                  label: Footer mailing address (CASL),
+                  widget: string,
+                  hint: Physical mailing address or PO Box shown in the newsletter footer (required by Canadian anti-spam law).,
+                }
 
       - name: services
         label: Services
         file: src/data/service-list.json
-        preview_path: '/about/#services'
+        preview_path: "/about/#services"
         media_folder: /src/assets/services
         public_folder: /src/assets/services
         fields:
@@ -315,7 +368,7 @@ collections:
             widget: list
             min: 1
             collapsed: true
-            summary: '{{fields.name}}'
+            summary: "{{fields.name}}"
             hint: Drag to reorder the carousel. Remove a service from its projects before deleting it here.
             fields:
               - { name: name, label: Service name, widget: string }
@@ -323,7 +376,11 @@ collections:
                 label: Portfolio filter ID
                 widget: string
                 hint: Choose a unique ID such as stone-stairs. Keep it unchanged when renaming the service.
-                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and single hyphens.']
+                pattern:
+                  [
+                    "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "Use lowercase letters, numbers and single hyphens.",
+                  ]
               - name: description
                 label: Short description
                 widget: text
@@ -336,10 +393,21 @@ collections:
       - name: about
         label: About page
         file: src/content/pages/about.md
-        preview_path: '/about/'
+        preview_path: "/about/"
         fields:
           - { name: servicesHeading, label: Services heading, widget: string }
-          - { name: servicesIntro, label: Services intro, widget: richtext, required: false, hint: Optional. Shown under the Services heading. }
+          - {
+              name: servicesIntro,
+              label: Services intro,
+              widget: richtext,
+              required: false,
+              hint: Optional. Shown under the Services heading.,
+            }
           - { name: introHeading, label: “Who we are” heading, widget: string }
-          - { name: bioHeading, label: Bio heading, widget: string, hint: e.g. “Sandy Macdonald” }
+          - {
+              name: bioHeading,
+              label: Bio heading,
+              widget: string,
+              hint: e.g. “Sandy Macdonald”,
+            }
           - { name: bio, label: Bio, widget: richtext }

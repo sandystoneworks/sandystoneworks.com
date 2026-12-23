@@ -1,11 +1,11 @@
-import type { ImageMetadata } from 'astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
 
-export type Project = CollectionEntry<'projects'>;
+export type Project = CollectionEntry<"projects">;
 
 const photoModules = import.meta.glob<ImageMetadata>(
-  '/src/content/projects/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
-  { eager: true, import: 'default' },
+  "/src/content/projects/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}",
+  { eager: true, import: "default" },
 );
 
 export interface Photo {
@@ -15,20 +15,24 @@ export interface Photo {
 
 /** All published projects, newest first. */
 export async function getProjects(): Promise<Project[]> {
-  const projects = await getCollection('projects', ({ data }) =>
+  const projects = await getCollection("projects", ({ data }) =>
     import.meta.env.PROD ? !data.draft : true,
   );
   return projects.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 /** Rank by shared services, preserving the newest-first order from getProjects() for ties. */
-export function getRelatedProjects(current: Project, projects: Project[]): Project[] {
+export function getRelatedProjects(
+  current: Project,
+  projects: Project[],
+): Project[] {
   const services = new Set(current.data.services);
   return projects
     .filter((project) => project.id !== current.id)
     .map((project) => ({
       project,
-      shared: project.data.services.filter((service) => services.has(service)).length,
+      shared: project.data.services.filter((service) => services.has(service))
+        .length,
     }))
     .filter(({ shared }) => shared > 0)
     .sort((a, b) => b.shared - a.shared)
@@ -61,4 +65,8 @@ export function getCover(project: Project): ImageMetadata {
 }
 
 export const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+  date.toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });

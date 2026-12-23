@@ -1,9 +1,9 @@
-import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { createSatteriMarkdownProcessor } from '@astrojs/markdown-satteri';
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 
-export type NewsPost = CollectionEntry<'news'>;
+export type NewsPost = CollectionEntry<"news">;
 export type NewsImageRef = ImageMetadata | string;
 
 export interface NewsPhoto {
@@ -11,19 +11,21 @@ export interface NewsPhoto {
   caption?: string;
 }
 
-const photoKey = (ref: NewsImageRef) => (typeof ref === 'string' ? ref : ref.src);
+const photoKey = (ref: NewsImageRef) =>
+  typeof ref === "string" ? ref : ref.src;
 
 const newsPhotoModules = import.meta.glob<ImageMetadata>(
-  '/src/content/news/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
-  { eager: true, import: 'default' },
+  "/src/content/news/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}",
+  { eager: true, import: "default" },
 );
 
 const assetPhotoModules = import.meta.glob<ImageMetadata>(
-  '/src/assets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
-  { eager: true, import: 'default' },
+  "/src/assets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}",
+  { eager: true, import: "default" },
 );
 
-let markdownProcessorPromise: ReturnType<typeof createSatteriMarkdownProcessor> | undefined;
+let markdownProcessorPromise:
+  ReturnType<typeof createSatteriMarkdownProcessor> | undefined;
 
 export function getMarkdownProcessor() {
   markdownProcessorPromise ??= createSatteriMarkdownProcessor();
@@ -32,7 +34,7 @@ export function getMarkdownProcessor() {
 
 /** All published news posts, newest first. */
 export async function getNews(): Promise<NewsPost[]> {
-  const posts = await getCollection('news', ({ data }) =>
+  const posts = await getCollection("news", ({ data }) =>
     import.meta.env.PROD ? !data.draft : true,
   );
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -43,7 +45,8 @@ export function getNewsPhotos(post: NewsPost): NewsPhoto[] {
   const { photos, captions } = post.data;
   return photos.map((image) => ({
     image,
-    caption: captions.find((c) => photoKey(c.photo) === photoKey(image))?.caption,
+    caption: captions.find((c) => photoKey(c.photo) === photoKey(image))
+      ?.caption,
   }));
 }
 
@@ -53,7 +56,10 @@ export function getNewsCover(post: NewsPost): NewsImageRef | undefined {
 }
 
 /** Resolve an image path written inside a news post's Markdown body. */
-export function resolveNewsImage(postId: string, rawSrc: string): ImageMetadata | undefined {
+export function resolveNewsImage(
+  postId: string,
+  rawSrc: string,
+): ImageMetadata | undefined {
   if (!rawSrc || /^(?:https?:|data:|\/\/)/i.test(rawSrc)) return undefined;
 
   let cleaned = rawSrc.trim();
@@ -63,51 +69,62 @@ export function resolveNewsImage(postId: string, rawSrc: string): ImageMetadata 
     // Keep original string if malformed percent-encoding.
   }
 
-  if (cleaned.startsWith('/src/assets/')) return assetPhotoModules[cleaned];
-  if (cleaned.startsWith('src/assets/')) return assetPhotoModules[`/${cleaned}`];
-  if (cleaned.startsWith('/src/content/news/')) return newsPhotoModules[cleaned];
+  if (cleaned.startsWith("/src/assets/")) return assetPhotoModules[cleaned];
+  if (cleaned.startsWith("src/assets/"))
+    return assetPhotoModules[`/${cleaned}`];
+  if (cleaned.startsWith("/src/content/news/"))
+    return newsPhotoModules[cleaned];
 
-  const relative = cleaned.replace(/^\.\//, '');
+  const relative = cleaned.replace(/^\.\//, "");
   return newsPhotoModules[`/src/content/news/${postId}/${relative}`];
 }
 
 export const formatNewsDate = (date: Date) =>
-  date.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  date.toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 export function escapeHtml(value: string): string {
   return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 export function decodeHtmlEntities(value: string): string {
   return value
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&');
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
 }
 
 export function parseHtmlAttributes(tag: string): Record<string, string> {
   const attrs: Record<string, string> = {};
-  const attrRegex = /([a-zA-Z0-9:_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+  const attrRegex =
+    /([a-zA-Z0-9:_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
   // Skip the tag name itself
-  const body = tag.replace(/^<[a-zA-Z0-9:-]+\s*/, '').replace(/\/?>$/, '');
+  const body = tag.replace(/^<[a-zA-Z0-9:-]+\s*/, "").replace(/\/?>$/, "");
   for (const match of body.matchAll(attrRegex)) {
     const key = match[1].toLowerCase();
-    const rawVal = match[2] ?? match[3] ?? match[4] ?? '';
+    const rawVal = match[2] ?? match[3] ?? match[4] ?? "";
     attrs[key] = decodeHtmlEntities(rawVal);
   }
   // @astrojs/markdown-satteri encodes local Markdown image props as JSON inside `__ASTRO_IMAGE_`.
   if (attrs.__astro_image_) {
     try {
-      const parsed = JSON.parse(attrs.__astro_image_) as Record<string, unknown>;
-      for (const field of ['src', 'alt', 'title'] as const) {
-        if (typeof parsed[field] === 'string' && !attrs[field]) {
+      const parsed = JSON.parse(attrs.__astro_image_) as Record<
+        string,
+        unknown
+      >;
+      for (const field of ["src", "alt", "title"] as const) {
+        if (typeof parsed[field] === "string" && !attrs[field]) {
           attrs[field] = parsed[field];
         }
       }
@@ -124,15 +141,20 @@ async function replaceAsync(
   replacer: (match: RegExpExecArray) => Promise<string>,
 ): Promise<string> {
   const matches: RegExpExecArray[] = [];
-  const globalRegex = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : `${regex.flags}g`);
+  const globalRegex = new RegExp(
+    regex.source,
+    regex.flags.includes("g") ? regex.flags : `${regex.flags}g`,
+  );
   let m: RegExpExecArray | null;
   while ((m = globalRegex.exec(input)) !== null) {
     matches.push(m);
   }
   if (matches.length === 0) return input;
 
-  const replacements = await Promise.all(matches.map((match) => replacer(match)));
-  let out = '';
+  const replacements = await Promise.all(
+    matches.map((match) => replacer(match)),
+  );
+  let out = "";
   let lastIndex = 0;
   matches.forEach((match, i) => {
     out += input.slice(lastIndex, match.index) + replacements[i];
@@ -148,8 +170,8 @@ async function replaceAsync(
  * - Turns standalone images (with optional Markdown title) into styled `<figure>` + `<figcaption>`
  */
 export async function renderNewsBodyHtml(post: NewsPost): Promise<string> {
-  const body = post.body?.trim() ?? '';
-  if (!body) return '';
+  const body = post.body?.trim() ?? "";
+  if (!body) return "";
 
   const processor = await getMarkdownProcessor();
   let html = (await processor.render(body)).code;
@@ -159,17 +181,19 @@ export async function renderNewsBodyHtml(post: NewsPost): Promise<string> {
     html,
     /<p>\s*(?:(<a\b[^>]*>)\s*)?(<img\b[^>]*>)\s*(?:(<\/a>)\s*)?<\/p>/gi,
     async (match) => {
-      const openLink = match[1] ?? '';
+      const openLink = match[1] ?? "";
       const imgTag = match[2];
-      const closeLink = match[3] ?? '';
+      const closeLink = match[3] ?? "";
       const attrs = parseHtmlAttributes(imgTag);
-      const caption = attrs.title?.trim() ?? '';
+      const caption = attrs.title?.trim() ?? "";
       const renderedImg = await buildWebImgTag(post.id, attrs);
 
-      const inner = openLink ? `${openLink}${renderedImg}${closeLink}` : renderedImg;
+      const inner = openLink
+        ? `${openLink}${renderedImg}${closeLink}`
+        : renderedImg;
       const figcaption = caption
         ? `<figcaption class="mt-2.5 text-center text-sm text-stone-600">${escapeHtml(caption)}</figcaption>`
-        : '';
+        : "";
 
       return `<figure class="not-prose my-8">${inner}${figcaption}</figure>`;
     },
@@ -193,9 +217,12 @@ export async function renderNewsBodyHtml(post: NewsPost): Promise<string> {
   return html;
 }
 
-async function buildWebImgTag(postId: string, attrs: Record<string, string>): Promise<string> {
-  const rawSrc = attrs.src ?? '';
-  const alt = attrs.alt ?? '';
+async function buildWebImgTag(
+  postId: string,
+  attrs: Record<string, string>,
+): Promise<string> {
+  const rawSrc = attrs.src ?? "";
+  const alt = attrs.alt ?? "";
   const metadata = resolveNewsImage(postId, rawSrc);
 
   if (metadata) {

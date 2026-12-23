@@ -75,13 +75,13 @@ date: 2025-07-15
 location: Oak Bay, Victoria, BC
 summary: One or two sentences shown on the project page and in search results.
 services: [flagstone-patios, retaining-walls]
-photos:              # gallery order; if omitted, every image in the folder is shown by file name
+photos: # gallery order; if omitted, every image in the folder is shown by file name
   - 01.webp
   - 02.webp
-cover: 02.webp       # optional, defaults to the first photo
-featured: true       # optional
-draft: false         # optional
-captions:            # optional
+cover: 02.webp # optional, defaults to the first photo
+featured: true # optional
+draft: false # optional
+captions: # optional
   - photo: 01.webp
     caption: Before
 ---
@@ -95,18 +95,18 @@ it from any projects before deleting it.
 
 ### Where things live
 
-| What | File |
-| --- | --- |
-| Contact details, home page text, testimonials, newsletter settings | `src/data/settings.json` (editable in the CMS) |
-| Newsletters / updates | `src/content/news/`, `src/pages/news/`, `src/lib/newsletter-email.ts` |
-| Newsletter Resend sync & preview function | `netlify/plugins/resend-newsletter/`, `netlify/functions/send-preview.mjs` |
-| About page text | `src/content/pages/about.md` (editable in the CMS) |
-| CMS configuration | `public/admin/config.yml` |
-| Services list and images | `src/data/service-list.json`, `src/assets/services/` |
-| Page layouts | `src/pages/`, `src/components/` |
-| Colours and fonts | `src/styles/global.css` |
-| Site photos (hero, about) | `src/assets/site/` |
-| Old URL redirects | `netlify.toml` |
+| What                                                               | File                                                                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Contact details, home page text, testimonials, newsletter settings | `src/data/settings.json` (editable in the CMS)                             |
+| Newsletters / updates                                              | `src/content/news/`, `src/pages/news/`, `src/lib/newsletter-email.ts`      |
+| Newsletter Resend sync & preview function                          | `netlify/plugins/resend-newsletter/`, `netlify/functions/send-preview.mjs` |
+| About page text                                                    | `src/content/pages/about.md` (editable in the CMS)                         |
+| CMS configuration                                                  | `public/admin/config.yml`                                                  |
+| Services list and images                                           | `src/data/service-list.json`, `src/assets/services/`                       |
+| Page layouts                                                       | `src/pages/`, `src/components/`                                            |
+| Colours and fonts                                                  | `src/styles/global.css`                                                    |
+| Site photos (hero, about)                                          | `src/assets/site/`                                                         |
+| Old URL redirects                                                  | `netlify.toml`                                                             |
 
 ### Deploying
 
@@ -143,11 +143,10 @@ The CMS signs in with GitHub, using Netlify as the OAuth provider:
 
 Set these environment variables in Netlify (**Project configuration → Environment variables**):
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `RESEND_API_KEY` | Yes | Full-access Resend API key (starts with `re_`). |
-| `RESEND_SEGMENT_ID` | Yes (for broadcasts) | Resend Segment ID for the client list (from **Audiences / Segments** in Resend). |
-| `NEWSLETTER_TEST_EMAIL` | Optional | Default recipient for automatic draft test emails (falls back to `newsletter.testEmail` or `contact.email` in `src/data/settings.json`). |
-| `NEWSLETTER_FROM` | Optional | Override sender header (defaults to `Sandy Stoneworks <sandy@sandystoneworks.com>` from `settings.json`). |
-| `NEWSLETTER_REPLY_TO` | Optional | Override reply-to email (defaults to `sandystoneworks@gmail.com` from `settings.json`). |
-
+| Variable                | Required             | Purpose                                                                                                                                  |
+| ----------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`        | Yes                  | Full-access Resend API key (starts with `re_`).                                                                                          |
+| `RESEND_SEGMENT_ID`     | Yes (for broadcasts) | Resend Segment ID for the client list (from **Audiences / Segments** in Resend).                                                         |
+| `NEWSLETTER_TEST_EMAIL` | Optional             | Default recipient for automatic draft test emails (falls back to `newsletter.testEmail` or `contact.email` in `src/data/settings.json`). |
+| `NEWSLETTER_FROM`       | Optional             | Override sender header (defaults to `Sandy Stoneworks <sandy@sandystoneworks.com>` from `settings.json`).                                |
+| `NEWSLETTER_REPLY_TO`   | Optional             | Override reply-to email (defaults to `sandystoneworks@gmail.com` from `settings.json`).                                                  |

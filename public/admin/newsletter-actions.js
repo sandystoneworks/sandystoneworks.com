@@ -2,10 +2,10 @@
 // Adds a "Send preview email" button, "Email preview" link, and direct link to Resend Broadcasts
 // whenever viewing or editing entries in the `news` collection.
 (() => {
-  const RESEND_BROADCASTS_URL = 'https://resend.com/broadcasts';
-  const ENDPOINT = '/.netlify/functions/send-preview';
+  const RESEND_BROADCASTS_URL = "https://resend.com/broadcasts";
+  const ENDPOINT = "/.netlify/functions/send-preview";
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.textContent = `
     .ssw-news-bar {
       position: fixed;
@@ -136,12 +136,12 @@
   `;
   document.head.append(style);
 
-  const bar = document.createElement('div');
-  bar.className = 'ssw-news-bar';
+  const bar = document.createElement("div");
+  bar.className = "ssw-news-bar";
   bar.hidden = true;
 
-  const popover = document.createElement('div');
-  popover.className = 'ssw-news-popover';
+  const popover = document.createElement("div");
+  popover.className = "ssw-news-popover";
   popover.hidden = true;
   popover.innerHTML = `
     <h3>Send preview email</h3>
@@ -156,16 +156,16 @@
 
   document.body.append(bar, popover);
 
-  const emailInput = popover.querySelector('input');
-  const cancelBtn = popover.querySelector('[data-cancel]');
-  const confirmBtn = popover.querySelector('[data-confirm]');
-  const statusEl = popover.querySelector('[data-status]');
+  const emailInput = popover.querySelector("input");
+  const cancelBtn = popover.querySelector("[data-cancel]");
+  const confirmBtn = popover.querySelector("[data-confirm]");
+  const statusEl = popover.querySelector("[data-status]");
 
   let currentSlug = null;
 
   const getGitHubToken = () => {
     try {
-      const raw = localStorage.getItem('sveltia-cms.user');
+      const raw = localStorage.getItem("sveltia-cms.user");
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return parsed?.token || null;
@@ -174,39 +174,41 @@
     }
   };
 
-  const setStatus = (message, kind = '') => {
+  const setStatus = (message, kind = "") => {
     if (!message) {
       statusEl.hidden = true;
-      statusEl.textContent = '';
-      statusEl.className = 'ssw-news-status';
+      statusEl.textContent = "";
+      statusEl.className = "ssw-news-status";
       return;
     }
     statusEl.hidden = false;
-    statusEl.className = `ssw-news-status${kind ? ` ssw-news-status--${kind}` : ''}`;
+    statusEl.className = `ssw-news-status${kind ? ` ssw-news-status--${kind}` : ""}`;
     statusEl.innerHTML = message;
   };
 
   const escapeHtml = (str) =>
     String(str)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;');
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
 
   const parseRoute = () => {
-    const hash = decodeURIComponent(location.hash || '');
-    const entryMatch = hash.match(/^#\/collections\/news\/entries\/(.+?)(?:\?|$)/);
+    const hash = decodeURIComponent(location.hash || "");
+    const entryMatch = hash.match(
+      /^#\/collections\/news\/entries\/(.+?)(?:\?|$)/,
+    );
     if (entryMatch) {
-      const slug = entryMatch[1].split('/')[0];
-      return { view: 'entry', slug };
+      const slug = entryMatch[1].split("/")[0];
+      return { view: "entry", slug };
     }
     if (/^#\/collections\/news\/new(?:\?|$)/.test(hash)) {
-      return { view: 'new', slug: null };
+      return { view: "new", slug: null };
     }
     if (/^#\/collections\/news(?:\/|\?|$)/.test(hash)) {
-      return { view: 'list', slug: null };
+      return { view: "list", slug: null };
     }
-    return { view: 'other', slug: null };
+    return { view: "other", slug: null };
   };
 
   const sendPreview = async () => {
@@ -214,24 +216,24 @@
     const token = getGitHubToken();
     if (!token) {
       setStatus(
-        'Please sign in with GitHub in the CMS first (preview sending does not work in local-repository mode).',
-        'err',
+        "Please sign in with GitHub in the CMS first (preview sending does not work in local-repository mode).",
+        "err",
       );
       return;
     }
 
     const to = emailInput.value.trim();
-    if (to) sessionStorage.setItem('ssw-preview-email', to);
-    else sessionStorage.removeItem('ssw-preview-email');
+    if (to) sessionStorage.setItem("ssw-preview-email", to);
+    else sessionStorage.removeItem("ssw-preview-email");
 
     confirmBtn.disabled = true;
-    setStatus('Sending preview email…');
+    setStatus("Sending preview email…");
 
     try {
       const res = await fetch(ENDPOINT, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ slug: currentSlug, to: to || undefined }),
@@ -239,16 +241,25 @@
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setStatus(escapeHtml(data.error || `Request failed (${res.status}).`), 'err');
+        setStatus(
+          escapeHtml(data.error || `Request failed (${res.status}).`),
+          "err",
+        );
         return;
       }
 
       const emailLink = data.emailPreviewUrl
         ? ` <a href="${escapeHtml(data.emailPreviewUrl)}" target="_blank" rel="noopener">Open in browser ↗</a>`
-        : '';
-      setStatus(`Preview sent to <strong>${escapeHtml(data.to)}</strong>.${emailLink}`, 'ok');
+        : "";
+      setStatus(
+        `Preview sent to <strong>${escapeHtml(data.to)}</strong>.${emailLink}`,
+        "ok",
+      );
     } catch {
-      setStatus('Could not reach the preview service. Check your connection and try again.', 'err');
+      setStatus(
+        "Could not reach the preview service. Check your connection and try again.",
+        "err",
+      );
     } finally {
       confirmBtn.disabled = false;
     }
@@ -260,33 +271,36 @@
     const token = getGitHubToken();
 
     if (!token) {
-      window.open(fallbackUrl, '_blank', 'noopener');
+      window.open(fallbackUrl, "_blank", "noopener");
       return;
     }
 
     const prevText = button.textContent;
     button.disabled = true;
-    button.textContent = 'Finding preview…';
+    button.textContent = "Finding preview…";
 
     try {
-      const res = await fetch(`${ENDPOINT}?slug=${encodeURIComponent(currentSlug)}&resolve=1`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(
+        `${ENDPOINT}?slug=${encodeURIComponent(currentSlug)}&resolve=1`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.emailPreviewUrl) {
-        window.open(data.emailPreviewUrl, '_blank', 'noopener');
+        window.open(data.emailPreviewUrl, "_blank", "noopener");
       } else {
         popover.hidden = false;
         setStatus(
           escapeHtml(
             data.error ||
-              'Preview is not ready yet. Save the draft and wait ~30 seconds for Netlify to build it.',
+              "Preview is not ready yet. Save the draft and wait ~30 seconds for Netlify to build it.",
           ),
-          'err',
+          "err",
         );
       }
     } catch {
-      window.open(fallbackUrl, '_blank', 'noopener');
+      window.open(fallbackUrl, "_blank", "noopener");
     } finally {
       button.disabled = false;
       button.textContent = prevText;
@@ -295,7 +309,7 @@
 
   const renderBar = () => {
     const route = parseRoute();
-    if (route.view === 'other') {
+    if (route.view === "other") {
       bar.hidden = true;
       popover.hidden = true;
       currentSlug = null;
@@ -304,10 +318,10 @@
 
     bar.hidden = false;
 
-    if (route.view === 'entry' && route.slug) {
+    if (route.view === "entry" && route.slug) {
       if (currentSlug !== route.slug) {
         popover.hidden = true;
-        setStatus('');
+        setStatus("");
       }
       currentSlug = route.slug;
       bar.innerHTML = `
@@ -315,45 +329,47 @@
         <button type="button" class="ssw-news-btn" data-open-preview>Email preview ↗</button>
         <a href="${RESEND_BROADCASTS_URL}" target="_blank" rel="noopener" class="ssw-news-link">Resend Broadcasts ↗</a>
       `;
-      bar.querySelector('[data-open-send]').addEventListener('click', () => {
+      bar.querySelector("[data-open-send]").addEventListener("click", () => {
         const opening = popover.hidden;
         popover.hidden = !opening;
         if (opening) {
-          emailInput.value = sessionStorage.getItem('ssw-preview-email') || '';
-          setStatus('');
+          emailInput.value = sessionStorage.getItem("ssw-preview-email") || "";
+          setStatus("");
           emailInput.focus();
         }
       });
-      bar.querySelector('[data-open-preview]').addEventListener('click', (e) => {
-        openEmailPreview(e.currentTarget);
-      });
+      bar
+        .querySelector("[data-open-preview]")
+        .addEventListener("click", (e) => {
+          openEmailPreview(e.currentTarget);
+        });
       return;
     }
 
     currentSlug = null;
     popover.hidden = true;
     const hint =
-      route.view === 'new'
+      route.view === "new"
         ? '<span class="ssw-news-hint">Save draft to automatically send a test email</span>'
-        : '';
+        : "";
     bar.innerHTML = `
       ${hint}
       <a href="${RESEND_BROADCASTS_URL}" target="_blank" rel="noopener" class="ssw-news-link">Resend Broadcasts ↗</a>
     `;
   };
 
-  cancelBtn.addEventListener('click', () => {
+  cancelBtn.addEventListener("click", () => {
     popover.hidden = true;
   });
-  confirmBtn.addEventListener('click', sendPreview);
-  emailInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') sendPreview();
-    if (e.key === 'Escape') popover.hidden = true;
+  confirmBtn.addEventListener("click", sendPreview);
+  emailInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendPreview();
+    if (e.key === "Escape") popover.hidden = true;
   });
 
-  window.addEventListener('hashchange', renderBar);
+  window.addEventListener("hashchange", renderBar);
   // Sveltia updates the hash via history/routing; poll briefly on load and observe clicks
-  window.addEventListener('popstate', renderBar);
+  window.addEventListener("popstate", renderBar);
   setInterval(renderBar, 800);
   renderBar();
 })();
