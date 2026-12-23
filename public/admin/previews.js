@@ -5,11 +5,12 @@
 // own Tailwind stylesheet plus the email rules in src/lib/email-styles.ts. The website markup
 // below mirrors the Astro pages/components using the same classes, so keep them in sync:
 //   PageHero.astro, Gallery.astro, ProjectCard.astro, CardOverlay.astro,
-//   pages/portfolio/[id].astro, pages/news/[id]/index.astro, lib/newsletter-email.ts
+//   pages/portfolio/[id].astro, pages/news/[id]/index.astro
+// Email preview markup comes from lib/email-template.mjs (shared with lib/newsletter-email.ts).
 (() => {
   if (typeof CMS === "undefined" || typeof html === "undefined") return;
 
-  const { useState, useEffect, Fragment } = CMS.React;
+  const { useState, useEffect, Fragment, createElement } = CMS.React;
 
   // Shared values come from /admin/preview-config.json (src/pages/admin/preview-config.json.ts).
   let rawBase = "";
@@ -376,154 +377,74 @@
     `;
   };
 
-  // Mirrors the document built in src/lib/newsletter-email.ts (styles from email-styles.ts).
-  const NewsEmailPreview = ({
-    data,
-    coverUrl,
-    galleryItems,
-    featuredProjects,
-    bodyWidget,
-    contact,
-  }) => html`
-    <div className="ssw-email">
-      <div className="ssw-email-container">
-        <div className="ssw-email-card">
-          <div className="ssw-email-masthead">
-            <img
-              className="ssw-email-wordmark"
-              src="/admin/wordmark-white.webp"
-              alt=${contact.siteName || "Sandy Stoneworks"}
-            />
-            <p className="ssw-email-dateline" data-key-path="date" tabIndex="0">
-              ${formatDate(data.date)} · ${contact.location}
-            </p>
-          </div>
+  // Shared email markup from src/lib/email-template.mjs, rendered with React here.
+  let emailTemplatePromise;
+  const loadEmailTemplate = () => {
+    emailTemplatePromise ??= import("/admin/email-template.js")
+      .then((mod) => mod?.buildEmail || null)
+      .catch(() => null);
+    return emailTemplatePromise;
+  };
 
-          ${
-            coverUrl &&
-            html`<div data-key-path="cover" tabIndex="0">
-              <img
-                className="ssw-email-cover"
-                src=${coverUrl}
-                alt=${data.title}
-              />
-            </div>`
-          }
+  const useEmailTemplate = () => {
+    const [builder, setBuilder] = useState(null);
+    useEffect(() => {
+      let active = true;
+      loadEmailTemplate().then((build) => {
+        if (active && build) setBuilder(() => build);
+      });
+      return () => {
+        active = false;
+      };
+    }, []);
+    return builder;
+  };
 
-          <div className="ssw-email-content">
-            <h1 className="ssw-email-title" data-key-path="title" tabIndex="0">
-              ${data.title || placeholder("Subject / Title…")}
-            </h1>
-            ${
-              data.summary &&
-              html`<p
-                className="ssw-email-summary"
-                data-key-path="summary"
-                tabIndex="0"
-              >
-                ${data.summary}
-              </p>`
-            }
-            <div className="ssw-email-body" data-cms-body data-key-path="body">
-              ${bodyWidget}
-            </div>
-          </div>
+  const REACT_ATTRS = {
+    cellpadding: "cellPadding",
+    cellspacing: "cellSpacing",
+    colspan: "colSpan",
+    rowspan: "rowSpan",
+  };
 
-          ${
-            featuredProjects.length > 0 &&
-            html`
-              <div
-                className="ssw-email-section"
-                data-key-path="featuredProjects"
-              >
-                <h2 className="ssw-email-section-heading">Featured Projects</h2>
-                ${featuredProjects.map(
-                  (project) => html`
-                    <div key=${project.slug} className="ssw-email-project">
-                      ${
-                        project.coverUrl &&
-                        html`<img
-                          className="ssw-email-project-image"
-                          src=${project.coverUrl}
-                          alt=${project.title}
-                        />`
-                      }
-                      <div className="ssw-email-project-body">
-                        <h3 className="ssw-email-project-title">
-                          <a>${project.title}</a>
-                        </h3>
-                        ${project.location && html`<p className="ssw-email-project-location">${project.location}</p>`}
-                        <p className="ssw-email-project-summary">
-                          ${project.summary}
-                        </p>
-                        <a className="ssw-email-button">View project →</a>
-                      </div>
-                    </div>
-                  `,
-                )}
-              </div>
-            `
-          }
-          ${
-            galleryItems.length > 0 &&
-            html`
-              <div className="ssw-email-section" data-key-path="photos">
-                <h2 className="ssw-email-section-heading">Photos</h2>
-                ${galleryItems.map(
-                  (item) => html`
-                    <figure
-                      key=${item.index}
-                      className="ssw-email-gallery-item"
-                    >
-                      <img
-                        className="ssw-email-photo"
-                        src=${item.url}
-                        alt=${item.caption || data.title}
-                      />
-                      ${item.caption && html`<figcaption data-key-path="captions">${item.caption}</figcaption>`}
-                    </figure>
-                  `,
-                )}
-              </div>
-            `
-          }
+  const renderEmailNode = (item, slots, key) => {
+    if (item === null || item === undefined || item === false) return null;
+    if (typeof item === "string" || typeof item === "number") return item;
+    if (item.slot) return slots[item.slot] ?? null;
 
-          <div className="ssw-email-cta-wrap">
-            <div className="ssw-email-cta">
-              <div className="ssw-email-cta-text">
-                <strong
-                  >Have a project in mind, or know someone who does?</strong
-                ><br />
-                Simply reply to this email, call <a>${contact.phone}</a>, or
-                visit <a>${contact.siteHost}/contact</a>.
-              </div>
-            </div>
-          </div>
-        </div>
+    const props = { key: item.key ?? key };
+    if (item.className) props.className = item.className;
+    if (item.attrs) {
+      for (const [name, value] of Object.entries(item.attrs)) {
+        if (value === undefined || value === null || value === "") continue;
+        props[REACT_ATTRS[name] || name] = value;
+      }
+    }
+    if (item.keyPath) props["data-key-path"] = item.keyPath;
+    if (item.focusable) props.tabIndex = 0;
+    if (item.editorBody) props["data-cms-body"] = true;
 
-        <div className="ssw-email-footer">
-          <p>
-            <a>View this update on the website</a> · <a>Portfolio</a> ·
-            <a>Contact</a>
-          </p>
-          <p>
-            ${contact.siteName} · ${contact.serviceArea}<br />
-            ${contact.mailingAddress} · ${contact.phone}
-          </p>
-          <p style=${{ margin: 0 }}>
-            You’re receiving this occasional update as a past client or contact
-            of ${contact.siteName}.<br />
-            <a>Unsubscribe (active in real broadcast)</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  `;
+    const children = (item.children || []).map((child, index) =>
+      renderEmailNode(child, slots, index),
+    );
+    return createElement(item.tag, props, ...children);
+  };
+
+  const NewsEmailPreview = ({ model, buildEmail, bodyWidget }) => {
+    if (!buildEmail) {
+      return html`<div className="p-6 text-sm text-stone-500">Loading email preview…</div>`;
+    }
+    const tree = buildEmail(model);
+    return html`<div className="ssw-email">
+      ${renderEmailNode(tree, { body: bodyWidget })}
+    </div>`;
+  };
 
   const NewsPreview = ({ entry, widgetFor, getAsset, getCollection }) => {
     const [mode, setMode] = useState("email");
     const [projectsBySlug, setProjectsBySlug] = useState({});
     const config = usePreviewConfig();
+    const buildEmail = useEmailTemplate();
 
     useEffect(() => {
       let active = true;
@@ -581,6 +502,50 @@
       mailingAddress: config?.contact?.mailingAddress || "",
     };
 
+    const widths = config?.emailWidths || {};
+    const emailModel = {
+      mode: "cms",
+      title: data.title,
+      formattedDate: formatDate(data.date),
+      summary: data.summary,
+      wordmarkUrl: "/admin/wordmark-white.webp",
+      coverUrl,
+      projects: featuredProjects.map((project) => ({
+        key: project.slug,
+        slug: project.slug,
+        title: project.title,
+        location: project.location,
+        summary: project.summary,
+        coverUrl: project.coverUrl,
+        url: "",
+      })),
+      gallery: galleryItems.map((item) => ({
+        key: item.index,
+        index: item.index,
+        url: item.url,
+        caption: item.caption,
+        width: widths.inner,
+      })),
+      contact: {
+        siteName: contact.siteName,
+        location: contact.location,
+        serviceArea: contact.serviceArea,
+        mailingAddress: contact.mailingAddress,
+        phone: contact.phone,
+      },
+      homeUrl: "",
+      contactUrl: "",
+      contactLabel: contact.siteHost ? `${contact.siteHost}/contact` : "",
+      portfolioUrl: "",
+      footerWebUrl: "",
+      galleryUrl: "",
+      previewWebUrl: "",
+      resendBroadcastsUrl: config?.resendBroadcastsUrl || "",
+      unsubscribeHref: "#",
+      unsubscribeLabel: "Unsubscribe (active in real broadcast)",
+      widths,
+    };
+
     const props = {
       data,
       coverPath,
@@ -626,7 +591,9 @@
           ${data.draft ? "Hidden draft" : "Live preview · click any section to jump to it"}
         </span>
       </div>
-      ${mode === "web" ? html`<${NewsWebPreview} ...${props} />` : html`<${NewsEmailPreview} ...${props} />`}
+      ${mode === "web"
+        ? html`<${NewsWebPreview} ...${props} />`
+        : html`<${NewsEmailPreview} model=${emailModel} buildEmail=${buildEmail} bodyWidget=${props.bodyWidget} />`}
     <//>`;
   };
 

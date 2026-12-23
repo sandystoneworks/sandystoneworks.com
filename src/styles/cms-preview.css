@@ -34,6 +34,12 @@
   @apply bg-moss-600 text-white;
 }
 
+/* Render the shared email table markup the way email clients do (Tailwind preflight collapses tables). */
+.ssw-email table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
 /* The site's base styles add heading tracking that the email doesn't have. */
 .ssw-email :is(h1, h2, h3) {
   letter-spacing: normal;

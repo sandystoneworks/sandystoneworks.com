@@ -57,6 +57,9 @@ export const emailStyles = {
     fontFamily: f.sans,
   },
   frame: { padding: "24px 12px 40px 12px" },
+  flush: { padding: "0" },
+  blockLink: { display: "block", textDecoration: "none" },
+  inlineBlockLink: { display: "inline-block", textDecoration: "none" },
   container: { maxWidth: `${EMAIL_WIDTH}px`, width: "100%" },
   card: {
     backgroundColor: c.card,
@@ -254,6 +257,7 @@ export const emailStyles = {
     textAlign: "center",
   },
   footerParagraph: { margin: "0 0 6px 0" },
+  footerParagraphLast: { margin: "0" },
   footerLink: { color: c.textMuted, textDecoration: "underline" },
 
   // Test-email banner only (not shown in the CMS preview or real broadcasts)
@@ -294,6 +298,9 @@ export function inline(...names: EmailStyleName[]): string {
 const PREVIEW_SELECTORS: Partial<Record<EmailStyleName, string>> = {
   page: ".ssw-email",
   frame: ".ssw-email",
+  flush: ".ssw-email-flush",
+  blockLink: ".ssw-email-block-link",
+  inlineBlockLink: ".ssw-email-inline-link",
   container: ".ssw-email-container",
   card: ".ssw-email-card",
   masthead: ".ssw-email-masthead",
@@ -316,7 +323,7 @@ const PREVIEW_SELECTORS: Partial<Record<EmailStyleName, string>> = {
   link: ".ssw-email-body a, .ssw-email-cta-text a",
   figure: ".ssw-email-body figure",
   photo: ".ssw-email-body img, .ssw-email-photo",
-  caption: ".ssw-email figcaption",
+  caption: ".ssw-email-caption, .ssw-email figcaption",
   section: ".ssw-email-section",
   sectionHeading: ".ssw-email-section-heading",
   project: ".ssw-email-project",
@@ -334,6 +341,7 @@ const PREVIEW_SELECTORS: Partial<Record<EmailStyleName, string>> = {
   ctaStrong: ".ssw-email-cta-text strong",
   footer: ".ssw-email-footer",
   footerParagraph: ".ssw-email-footer p",
+  footerParagraphLast: ".ssw-email-footer p:last-child",
   footerLink: ".ssw-email-footer a",
 };
 
