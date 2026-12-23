@@ -4,8 +4,8 @@
 
 backend:
   name: github
-  repo: sandystoneworks/sandystoneworks.com
-  branch: main
+  repo: __REPO__
+  branch: __BRANCH__
   commit_messages:
     create: "Add {{collection}} “{{slug}}”"
     update: "Update {{collection}} “{{slug}}”"
@@ -16,9 +16,9 @@ backend:
 # Save to a per-entry pull request. Only Publish Entry merges it into main.
 publish_mode: preview
 
-# Switch both URLs to the custom domain once it points to Netlify.
-site_url: https://sandystoneworks-com.netlify.app
-display_url: https://sandystoneworks-com.netlify.app
+# Filled from src/data/site-config.json by src/pages/admin/config.yml.ts.
+site_url: __SITE_URL__
+display_url: __SITE_URL__
 
 app_title: Sandy Stoneworks
 logo:

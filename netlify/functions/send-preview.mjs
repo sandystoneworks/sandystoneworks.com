@@ -1,4 +1,6 @@
-const REPO = "sandystoneworks/sandystoneworks.com";
+import siteConfig from "../../src/data/site-config.json" with { type: "json" };
+
+const REPO = siteConfig.repo;
 const RESEND_API = "https://api.resend.com";
 const GITHUB_API = "https://api.github.com";
 
