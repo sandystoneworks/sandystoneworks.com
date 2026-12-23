@@ -4,8 +4,10 @@ import PageHero from '../../../components/PageHero.astro';
 import Gallery from '../../../components/Gallery.astro';
 import ProjectCard from '../../../components/ProjectCard.astro';
 import CallToAction from '../../../components/CallToAction.astro';
+import { bannerPosition } from '../../../lib/banner-crops';
 import { banners } from '../../../lib/banners';
 import { getProjects, type Project } from '../../../lib/projects';
+import siteConfig from '../../../data/site-config.json';
 import {
   formatNewsDate,
   getNews,
@@ -42,19 +44,13 @@ const featuredProjects = featuredSlugs
   .map((slug) => projectsById.get(slug))
   .filter((p): p is Project => Boolean(p));
 
-const bannerPosition = {
-  top: 'center 0%',
-  upper: 'center 25%',
-  center: 'center 50%',
-  lower: 'center 75%',
-  bottom: 'center 100%',
-}[bannerCrop];
+const position = bannerPosition(bannerCrop);
 
 const isDeployPreview = Boolean(process.env.CONTEXT && process.env.CONTEXT !== 'production');
 ---
 
 <Layout title={title} description={summary} image={localCover} overlayHeader>
-  <PageHero title={title} image={heroImage} position={bannerPosition} compact={!localCover}>
+  <PageHero title={title} image={heroImage} position={position} compact={!localCover}>
     <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
       <div>
         <dt class="sr-only">Published</dt>
@@ -85,7 +81,7 @@ const isDeployPreview = Boolean(process.env.CONTEXT && process.env.CONTEXT !== '
               <a href={`/news/${post.id}/email.html`} target="_blank" rel="noopener" class="font-semibold underline hover:text-white">
                 View email layout ↗
               </a>
-              <a href="https://resend.com/broadcasts" target="_blank" rel="noopener" class="font-semibold underline hover:text-white">
+              <a href={siteConfig.resendBroadcastsUrl} target="_blank" rel="noopener" class="font-semibold underline hover:text-white">
                 Resend Broadcasts ↗
               </a>
             </span>

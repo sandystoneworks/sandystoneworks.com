@@ -7,6 +7,7 @@ import Carousel from '../../components/Carousel.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { serviceName } from '../../data/services';
+import { bannerPosition } from '../../lib/banner-crops';
 import { formatDate, getCover, getPhotos, getProjects, getRelatedProjects, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
@@ -34,17 +35,11 @@ const { title, summary, date, location, services, bannerCrop } = project.data;
 const { Content } = await render(project);
 const photos = getPhotos(project);
 const cover = getCover(project);
-const bannerPosition = {
-  top: 'center 0%',
-  upper: 'center 25%',
-  center: 'center 50%',
-  lower: 'center 75%',
-  bottom: 'center 100%',
-}[bannerCrop];
+const position = bannerPosition(bannerCrop);
 ---
 
 <Layout title={title} description={summary} image={cover} overlayHeader>
-  <PageHero title={title} image={cover} position={bannerPosition}>
+  <PageHero title={title} image={cover} position={position}>
     <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
       {
         location && (

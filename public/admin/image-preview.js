@@ -1,8 +1,13 @@
 // Click an image thumbnail in the editor to see a large preview.
 // Sveltia CMS only shows 512px thumbnails, so the full-size file is loaded from the repo when possible.
 (() => {
-  const RAW_BASE =
-    "https://raw.githubusercontent.com/sandystoneworks/sandystoneworks.com/main/";
+  let RAW_BASE = "";
+  fetch("/admin/preview-config.json")
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((config) => {
+      RAW_BASE = config.rawBase || "";
+    })
+    .catch(() => {});
   // Keep in sync with the `folder` of collections in config.yml that store photos next to each entry
   const COLLECTION_FOLDERS = {
     projects: "src/content/projects",
@@ -49,7 +54,7 @@
   const getFullSizeURL = (value) => {
     if (!value || value.startsWith("blob:")) return null;
     if (/^https?:/.test(value)) return value;
-    if (value.startsWith("/")) return RAW_BASE + value.slice(1);
+    if (value.startsWith("/")) return RAW_BASE ? RAW_BASE + value.slice(1) : null;
 
     // Entry-relative path, e.g. `01.webp`, stored in the entry's own folder
     const match = decodeURIComponent(location.hash).match(
@@ -57,7 +62,7 @@
     );
     const folder = match && COLLECTION_FOLDERS[match[1]];
 
-    if (!folder) return null;
+    if (!folder || !RAW_BASE) return null;
 
     const entryDir = match[2].split("/").slice(0, -1).join("/");
 

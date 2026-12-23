@@ -1,9 +1,13 @@
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import siteConfig from "../../../src/data/site-config.json" with { type: "json" };
+import emailTokens from "../../../src/data/email-tokens.json" with { type: "json" };
 
 const RESEND_API = "https://api.resend.com";
-const RESEND_BROADCASTS_URL = "https://resend.com/broadcasts";
+const RESEND_BROADCASTS_URL = siteConfig.resendBroadcastsUrl;
+const c = emailTokens.colors;
+const f = emailTokens.fonts;
 
 async function resendRequest(
   apiKey,
@@ -102,17 +106,17 @@ async function sendReadyNotification(
 
   const html = `<!doctype html>
 <html lang="en">
-<body style="margin:0;padding:24px;background:#eeeee7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#242426;">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #ddded4;border-radius:12px;padding:28px;">
-    <h1 style="margin:0 0 12px 0;font-family:Georgia,serif;font-size:24px;color:#242426;">Newsletter ready to send</h1>
-    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#535357;">
+<body style="margin:0;padding:24px;background:${c.bg};font-family:${f.sans};color:${c.text};">
+  <div style="max-width:560px;margin:0 auto;background:${c.card};border:1px solid ${c.border};border-radius:12px;padding:28px;">
+    <h1 style="margin:0 0 12px 0;font-family:${f.serif};font-size:24px;color:${c.text};">Newsletter ready to send</h1>
+    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:${c.textMuted};">
       <strong>${payload.title}</strong> is now live on the website and a draft broadcast has been created in Resend.
     </p>
     <p style="margin:0 0 22px 0;">
-      <a href="${broadcastUrl}" style="display:inline-block;padding:11px 20px;border-radius:999px;background:#4f6346;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;">Open in Resend Broadcasts &rarr;</a>
+      <a href="${broadcastUrl}" style="display:inline-block;padding:11px 20px;border-radius:999px;background:${c.moss};color:${c.card};font-size:14px;font-weight:600;text-decoration:none;">Open in Resend Broadcasts &rarr;</a>
     </p>
-    <p style="margin:0;font-size:13px;line-height:1.6;color:#77777c;">
-      Website post: <a href="${payload.webUrl}" style="color:#4f6346;">${payload.webUrl}</a>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:${c.textSubtle};">
+      Website post: <a href="${payload.webUrl}" style="color:${c.moss};">${payload.webUrl}</a>
     </p>
   </div>
 </body>

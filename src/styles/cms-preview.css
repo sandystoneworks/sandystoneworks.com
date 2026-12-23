@@ -16,8 +16,8 @@
 }
 
 [data-key-path]:hover:not(:has([data-key-path]:hover)) {
-  background-color: rgb(79 99 70 / 0.12);
-  outline: 1px dashed rgb(79 99 70 / 0.45);
+  background-color: color-mix(in srgb, var(--color-moss-600) 12%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--color-moss-600) 45%, transparent);
   outline-offset: 2px;
 }
 

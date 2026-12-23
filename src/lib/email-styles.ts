@@ -6,28 +6,22 @@
  * email preview, so both always match.
  */
 
-export const EMAIL_COLORS = {
-  bg: "#eeeee7",
-  card: "#ffffff",
-  border: "#ddded4",
-  headerBg: "#242426",
-  headerText: "#b9bac2",
-  text: "#242426",
-  textMuted: "#535357",
-  textSubtle: "#77777c",
-  moss: "#4f6346",
-  mossDark: "#35452f",
-  softBg: "#f7f7f2",
-} as const;
+import tokens from "../data/email-tokens.json";
 
 // System font stacks: most email clients (notably Gmail) can't load the site's web fonts.
-export const EMAIL_FONTS = {
-  sans: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  serif: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif",
-} as const;
+export const EMAIL_COLORS = tokens.colors;
+export const EMAIL_FONTS = tokens.fonts;
+
+/** Email card width and horizontal padding (px). */
+export const EMAIL_WIDTH = tokens.widths.email;
+export const EMAIL_PADDING_X = tokens.widths.paddingX;
+/** Usable image width inside the email content column (card minus horizontal padding). */
+export const EMAIL_INNER_WIDTH = EMAIL_WIDTH - EMAIL_PADDING_X * 2;
+/** Featured-project card image width (inner width minus the 1px card border on each side). */
+export const EMAIL_PROJECT_IMAGE_WIDTH = EMAIL_INNER_WIDTH - 2;
 
 /** Wordmark display width in the sent email and CMS preview (px). */
-export const WORDMARK_WIDTH = 400;
+export const WORDMARK_WIDTH = tokens.widths.wordmark;
 /** The generated wordmark PNG is 2× the display width for high-DPI screens. */
 export const WORDMARK_IMAGE_WIDTH = WORDMARK_WIDTH * 2;
 
@@ -63,7 +57,7 @@ export const emailStyles = {
     fontFamily: f.sans,
   },
   frame: { padding: "24px 12px 40px 12px" },
-  container: { maxWidth: "600px", width: "100%" },
+  container: { maxWidth: `${EMAIL_WIDTH}px`, width: "100%" },
   card: {
     backgroundColor: c.card,
     border: `1px solid ${c.border}`,
@@ -85,7 +79,9 @@ export const emailStyles = {
     color: c.headerText,
   },
   cover: image,
-  content: { padding: "32px 32px 12px 32px" },
+  content: {
+    padding: `${EMAIL_PADDING_X}px ${EMAIL_PADDING_X}px 12px ${EMAIL_PADDING_X}px`,
+  },
   title: {
     margin: "0 0 12px 0",
     fontFamily: f.serif,
@@ -184,7 +180,9 @@ export const emailStyles = {
   },
 
   // Featured projects & gallery
-  section: { padding: "8px 32px 12px 32px" },
+  section: {
+    padding: `8px ${EMAIL_PADDING_X}px 12px ${EMAIL_PADDING_X}px`,
+  },
   sectionHeading,
   project: {
     margin: "0 0 20px 0",
@@ -231,7 +229,9 @@ export const emailStyles = {
   galleryItem: { margin: "0 0 18px 0" },
 
   // Sign-off & footer
-  ctaWrap: { padding: "12px 32px 32px 32px" },
+  ctaWrap: {
+    padding: `12px ${EMAIL_PADDING_X}px ${EMAIL_PADDING_X}px ${EMAIL_PADDING_X}px`,
+  },
   cta: {
     backgroundColor: c.softBg,
     border: `1px solid ${c.border}`,
@@ -255,6 +255,26 @@ export const emailStyles = {
   },
   footerParagraph: { margin: "0 0 6px 0" },
   footerLink: { color: c.textMuted, textDecoration: "underline" },
+
+  // Test-email banner only (not shown in the CMS preview or real broadcasts)
+  previewBanner: {
+    margin: "0 0 16px 0",
+    backgroundColor: c.mossDark,
+    borderRadius: "10px",
+  },
+  previewBannerText: {
+    padding: "14px 20px",
+    fontFamily: f.sans,
+    fontSize: "13px",
+    lineHeight: "1.5",
+    color: c.softBg,
+  },
+  previewBannerStrong: { color: c.card },
+  previewBannerLink: {
+    color: c.previewLink,
+    textDecoration: "underline",
+    fontWeight: "600",
+  },
 } satisfies Record<string, StyleRule>;
 
 export type EmailStyleName = keyof typeof emailStyles;
@@ -271,7 +291,7 @@ export function inline(...names: EmailStyleName[]): string {
 }
 
 /** Selectors used by the CMS live email preview (`public/admin/previews.js`). */
-const PREVIEW_SELECTORS: Record<EmailStyleName, string> = {
+const PREVIEW_SELECTORS: Partial<Record<EmailStyleName, string>> = {
   page: ".ssw-email",
   frame: ".ssw-email",
   container: ".ssw-email-container",
@@ -319,10 +339,7 @@ const PREVIEW_SELECTORS: Record<EmailStyleName, string> = {
 
 /** The email styles as a stylesheet for the CMS live preview. */
 export function emailPreviewCss(): string {
-  return (Object.keys(PREVIEW_SELECTORS) as EmailStyleName[])
-    .map(
-      (name) =>
-        `${PREVIEW_SELECTORS[name]} { ${inline(name).replaceAll(";", "; ")}; }`,
-    )
+  return (Object.entries(PREVIEW_SELECTORS) as [EmailStyleName, string][])
+    .map(([name, selector]) => `${selector} { ${inline(name).replaceAll(";", "; ")}; }`)
     .join("\n");
 }

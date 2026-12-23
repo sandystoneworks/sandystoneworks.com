@@ -2,9 +2,12 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import wordmarkWhite from "../assets/site/wordmark-white.webp";
 import { newsletter, site } from "../data/site";
+import siteConfig from "../data/site-config.json";
 import {
   EMAIL_COLORS,
-  EMAIL_FONTS,
+  EMAIL_INNER_WIDTH,
+  EMAIL_PROJECT_IMAGE_WIDTH,
+  EMAIL_WIDTH,
   WORDMARK_IMAGE_WIDTH,
   WORDMARK_WIDTH,
   inline,
@@ -42,10 +45,13 @@ export interface NewsletterEmailPayload {
   previewTextBody: string;
 }
 
-const RESEND_BROADCASTS_URL = "https://resend.com/broadcasts";
-const CANONICAL_SITE = "https://sandystoneworks.com";
+const RESEND_BROADCASTS_URL = siteConfig.resendBroadcastsUrl;
+const CANONICAL_SITE = siteConfig.siteUrl;
 
-const COLORS = EMAIL_COLORS;
+const EMAIL_PHOTO_WIDTH = 1080;
+const EMAIL_COVER_WIDTH = 1120;
+const EMAIL_PHOTO_QUALITY = 82;
+const EMAIL_PROJECT_QUALITY = 80;
 
 /**
  * Determine where generated email assets (JPEG/PNG) will be served from.
@@ -81,8 +87,8 @@ function absolutizeUrl(href: string, origin: string): string {
 async function toEmailJpeg(
   image: ImageMetadata,
   assetOrigin: string,
-  maxWidth = 1080,
-  quality = 82,
+  maxWidth = EMAIL_PHOTO_WIDTH,
+  quality = EMAIL_PHOTO_QUALITY,
 ): Promise<{ url: string; width: number; height: number }> {
   const targetWidth = Math.min(image.width, maxWidth);
   const out = await getImage({
@@ -105,14 +111,14 @@ async function toEmailJpeg(
 async function toEmailImage(
   image: ImageMetadata | string,
   assetOrigin: string,
-  maxWidth = 1080,
-  quality = 82,
+  maxWidth = EMAIL_PHOTO_WIDTH,
+  quality = EMAIL_PHOTO_QUALITY,
 ): Promise<{ url: string; width: number }> {
   if (typeof image === "string") {
-    return { url: absolutizeUrl(image, assetOrigin), width: 536 };
+    return { url: absolutizeUrl(image, assetOrigin), width: EMAIL_INNER_WIDTH };
   }
   const jpeg = await toEmailJpeg(image, assetOrigin, maxWidth, quality);
-  return { url: jpeg.url, width: Math.min(jpeg.width, 536) };
+  return { url: jpeg.url, width: Math.min(jpeg.width, EMAIL_INNER_WIDTH) };
 }
 
 async function replaceAsync(
@@ -270,8 +276,8 @@ async function renderEmailImage(
   const metadata = resolveNewsImage(postId, rawSrc);
 
   if (metadata) {
-    const jpeg = await toEmailJpeg(metadata, assetOrigin, 1080, 82);
-    const displayWidth = Math.min(jpeg.width, 536);
+    const jpeg = await toEmailJpeg(metadata, assetOrigin);
+    const displayWidth = Math.min(jpeg.width, EMAIL_INNER_WIDTH);
     return html`<img
       data-email-img="1"
       src="${escapeHtml(jpeg.url)}"
@@ -294,6 +300,7 @@ function renderPlainText(
   post: NewsPost,
   featuredProjects: Project[],
   webUrl: string,
+  linkOrigin: string,
   unsubscribeToken: string,
   fromMailingAddress: string,
 ): string {
@@ -327,7 +334,7 @@ function renderPlainText(
     })
     // Convert Markdown links [text](url) -> text (url)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, url) => {
-      const abs = absolutizeUrl(url, CANONICAL_SITE);
+      const abs = absolutizeUrl(url, linkOrigin);
       return `${label} (${abs})`;
     })
     // Strip any remaining inline HTML tags and simple Markdown formatting symbols
@@ -351,7 +358,7 @@ function renderPlainText(
         `* ${project.data.title}${project.data.location ? ` (${project.data.location})` : ""}`,
       );
       lines.push(`  ${project.data.summary}`);
-      lines.push(`  ${CANONICAL_SITE}/portfolio/${project.id}`);
+      lines.push(`  ${linkOrigin}/portfolio/${project.id}`);
       lines.push("");
     }
   }
@@ -396,7 +403,7 @@ export async function buildNewsletterEmail(
   const wordmarkUrl = new URL(wordmarkOut.src, `${assetOrigin}/`).toString();
 
   const cover = post.data.cover
-    ? await toEmailImage(post.data.cover, assetOrigin, 1120, 82)
+    ? await toEmailImage(post.data.cover, assetOrigin, EMAIL_COVER_WIDTH)
     : undefined;
 
   const bodyHtml = await renderEmailBodyHtml(post, assetOrigin, linkOrigin);
@@ -415,8 +422,8 @@ export async function buildNewsletterEmail(
             const projectCover = await toEmailJpeg(
               getCover(project),
               assetOrigin,
-              1080,
-              80,
+              EMAIL_PHOTO_WIDTH,
+              EMAIL_PROJECT_QUALITY,
             );
             const projectUrl = `${linkOrigin}/portfolio/${project.id}`;
             return html` <table
@@ -436,7 +443,7 @@ export async function buildNewsletterEmail(
                     <img
                       src="${escapeHtml(projectCover.url)}"
                       alt="${escapeHtml(project.data.title)}"
-                      width="534"
+                      width="${EMAIL_PROJECT_IMAGE_WIDTH}"
                       style="${inline("projectImage")}"
                     />
                   </a>
@@ -480,7 +487,7 @@ export async function buildNewsletterEmail(
     ? (
         await Promise.all(
           galleryPhotos.map(async (photo, i) => {
-            const img = await toEmailImage(photo.image, assetOrigin, 1080, 82);
+            const img = await toEmailImage(photo.image, assetOrigin);
             const alt = photo.caption ?? `${post.data.title}, photo ${i + 1}`;
             return html` <table
               role="presentation"
@@ -520,8 +527,8 @@ export async function buildNewsletterEmail(
 
   const mailingAddress = newsletter.mailingAddress?.trim() || site.location;
   const fromName = newsletter.fromName?.trim() || site.name;
-  const fromEmail = newsletter.fromEmail?.trim() || "sandy@sandystoneworks.com";
-  const replyTo = newsletter.replyTo?.trim() || site.email;
+  const fromEmail = newsletter.fromEmail.trim();
+  const replyTo = newsletter.replyTo.trim() || site.email;
   const defaultTestEmail = newsletter.testEmail?.trim() || site.email;
 
   const renderDocument = (mode: "broadcast" | "preview"): string => {
@@ -542,24 +549,22 @@ export async function buildNewsletterEmail(
             cellpadding="0"
             cellspacing="0"
             border="0"
-            style="margin:0 0 16px 0;background-color:#35452f;border-radius:10px;"
+            style="${inline("previewBanner")}"
           >
             <tr>
-              <td
-                style="padding:14px 20px;font-family:${EMAIL_FONTS.sans};font-size:13px;line-height:1.5;color:#f7f7f2;"
-              >
-                <strong style="color:#ffffff;">Test Preview</strong> &mdash;
+              <td style="${inline("previewBannerText")}">
+                <strong style="${inline("previewBannerStrong")}">Test Preview</strong> &mdash;
                 This preview was sent automatically from your draft.
                 <br />
                 <a
                   href="${escapeHtml(previewWebUrl)}"
-                  style="color:#d6e3cc;text-decoration:underline;font-weight:600;"
+                  style="${inline("previewBannerLink")}"
                   >View web preview</a
                 >
                 &nbsp;&middot;&nbsp;
                 <a
                   href="${RESEND_BROADCASTS_URL}"
-                  style="color:#d6e3cc;text-decoration:underline;font-weight:600;"
+                  style="${inline("previewBannerLink")}"
                   >Open Resend Broadcasts &rarr;</a
                 >
               </td>
@@ -582,7 +587,7 @@ export async function buildNewsletterEmail(
           style="${inline("page")};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;"
         >
           <div
-            style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLORS.bg};"
+            style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${EMAIL_COLORS.bg};"
           >
             ${escapeHtml(post.data.summary)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
           </div>
@@ -592,7 +597,7 @@ export async function buildNewsletterEmail(
             cellpadding="0"
             cellspacing="0"
             border="0"
-            style="background-color:${COLORS.bg};"
+            style="background-color:${EMAIL_COLORS.bg};"
           >
             <tr>
               <td align="center" style="${inline("frame")}">
@@ -644,7 +649,7 @@ export async function buildNewsletterEmail(
                                     <img
                                       src="${escapeHtml(cover.url)}"
                                       alt="${escapeHtml(post.data.title)}"
-                                      width="600"
+                                      width="${EMAIL_WIDTH}"
                                       style="${inline("cover")}"
                                     />
                                   </td>
@@ -808,6 +813,7 @@ export async function buildNewsletterEmail(
       post,
       featuredProjects,
       webUrl,
+      linkOrigin,
       "{{{RESEND_UNSUBSCRIBE_URL}}}",
       mailingAddress,
     ),
@@ -815,6 +821,7 @@ export async function buildNewsletterEmail(
       post,
       featuredProjects,
       previewWebUrl,
+      linkOrigin,
       "(Unsubscribe link active in real broadcast)",
       mailingAddress,
     ),

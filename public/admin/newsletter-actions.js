@@ -2,8 +2,16 @@
 // Adds a "Send preview email" button, "Email preview" link, and direct link to Resend Broadcasts
 // whenever viewing or editing entries in the `news` collection.
 (() => {
-  const RESEND_BROADCASTS_URL = "https://resend.com/broadcasts";
+  let RESEND_BROADCASTS_URL = "";
   const ENDPOINT = "/.netlify/functions/send-preview";
+
+  fetch("/admin/preview-config.json")
+    .then((res) => (res.ok ? res.json() : {}))
+    .then((config) => {
+      RESEND_BROADCASTS_URL = config.resendBroadcastsUrl || "";
+      renderBar();
+    })
+    .catch(() => {});
 
   const style = document.createElement("style");
   style.textContent = `
@@ -308,6 +316,7 @@
   };
 
   const renderBar = () => {
+    if (!RESEND_BROADCASTS_URL) return;
     const route = parseRoute();
     if (route.view === "other") {
       bar.hidden = true;

@@ -2,10 +2,11 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import siteConfig from "./src/data/site-config.json" with { type: "json" };
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://sandystoneworks.com",
+  site: siteConfig.siteUrl,
   trailingSlash: "ignore",
   integrations: [
     sitemap({

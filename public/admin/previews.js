@@ -10,16 +10,34 @@
   if (typeof CMS === "undefined" || typeof html === "undefined") return;
 
   const { useState, useEffect, Fragment } = CMS.React;
-  const RAW_BASE =
-    "https://raw.githubusercontent.com/sandystoneworks/sandystoneworks.com/main/";
-  const PORTFOLIO_BANNER = `${RAW_BASE}src/assets/site/portfolio-banner.webp`;
 
-  const CROP_POSITIONS = {
-    top: "center 0%",
-    upper: "center 25%",
-    center: "center 50%",
-    lower: "center 75%",
-    bottom: "center 100%",
+  // Shared values come from /admin/preview-config.json (src/pages/admin/preview-config.json.ts).
+  let rawBase = "";
+  let previewConfigPromise;
+
+  const loadPreviewConfig = () => {
+    previewConfigPromise ??= fetch("/admin/preview-config.json")
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((config) => {
+        rawBase = config.rawBase || "";
+        return config;
+      })
+      .catch(() => ({}));
+    return previewConfigPromise;
+  };
+
+  const usePreviewConfig = () => {
+    const [config, setConfig] = useState(null);
+    useEffect(() => {
+      let active = true;
+      loadPreviewConfig().then((loaded) => {
+        if (active) setConfig(loaded);
+      });
+      return () => {
+        active = false;
+      };
+    }, []);
+    return config;
   };
 
   const toArray = (value) => {
@@ -58,12 +76,15 @@
     if (!file || typeof file !== "string") return "";
     if (isRemote(file)) return file;
     if (file.startsWith("/")) {
-      return resolveAssetUrl(file, getAsset) || RAW_BASE + file.slice(1);
+      return (
+        resolveAssetUrl(file, getAsset) ||
+        (rawBase ? rawBase + file.slice(1) : "")
+      );
     }
     const repoPath = `src/content/projects/${slug}/${file.replace(/^\.\//, "")}`;
     const asset = getAsset(`/${repoPath}`);
     if (asset?.url && asset.url.startsWith("blob:")) return asset.url;
-    return RAW_BASE + repoPath;
+    return rawBase ? rawBase + repoPath : "";
   };
 
   const formatDate = (raw, withDay = true) => {
@@ -152,7 +173,7 @@
               : "text-4xl text-stone-200 leading-tight sm:text-6xl max-w-3xl"
           }
           data-key-path="title"
-          tabindex="0"
+          tabIndex="0"
         >
           ${title || placeholder(titlePlaceholder)}
         </h1>
@@ -261,6 +282,7 @@
     galleryItems,
     featuredProjects,
     bodyWidget,
+    config,
   }) => {
     const localCover = coverUrl && !/^https?:/i.test(coverPath) ? coverUrl : "";
     const remoteCover = /^https?:/i.test(coverPath) ? coverPath : "";
@@ -271,8 +293,8 @@
         <${PageHero}
           title=${data.title}
           titlePlaceholder="Newsletter title…"
-          image=${localCover || PORTFOLIO_BANNER}
-          position=${CROP_POSITIONS[data.bannerCrop] || CROP_POSITIONS.center}
+          image=${localCover || config?.portfolioBannerUrl || ""}
+          position=${config?.bannerCropPositions?.[data.bannerCrop]}
           compact=${!localCover}
           badges=${html`<${HeroBadges}
             items=${data.draft ? [{ key: "draft", label: "Hidden from /news/", warn: true }] : []}
@@ -282,7 +304,7 @@
             className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80"
           >
             <div>
-              <dd data-key-path="date" tabindex="0">
+              <dd data-key-path="date" tabIndex="0">
                 ${formatDate(data.date)}
               </dd>
             </div>
@@ -303,7 +325,7 @@
             <div
               className="prose prose-lg prose-stone max-w-none prose-headings:font-serif prose-a:text-moss-700 prose-a:underline-offset-2 hover:prose-a:text-moss-600"
             >
-              ${data.summary && html`<p className="lead" data-key-path="summary" tabindex="0">${data.summary}</p>`}
+              ${data.summary && html`<p className="lead" data-key-path="summary" tabIndex="0">${data.summary}</p>`}
               <div data-cms-body data-key-path="body">${bodyWidget}</div>
             </div>
           </div>
@@ -370,16 +392,16 @@
             <img
               className="ssw-email-wordmark"
               src="/admin/wordmark-white.webp"
-              alt="Sandy Stoneworks"
+              alt=${contact.siteName || "Sandy Stoneworks"}
             />
-            <p className="ssw-email-dateline" data-key-path="date" tabindex="0">
+            <p className="ssw-email-dateline" data-key-path="date" tabIndex="0">
               ${formatDate(data.date)} · ${contact.location}
             </p>
           </div>
 
           ${
             coverUrl &&
-            html`<div data-key-path="cover" tabindex="0">
+            html`<div data-key-path="cover" tabIndex="0">
               <img
                 className="ssw-email-cover"
                 src=${coverUrl}
@@ -389,7 +411,7 @@
           }
 
           <div className="ssw-email-content">
-            <h1 className="ssw-email-title" data-key-path="title" tabindex="0">
+            <h1 className="ssw-email-title" data-key-path="title" tabIndex="0">
               ${data.title || placeholder("Subject / Title…")}
             </h1>
             ${
@@ -397,7 +419,7 @@
               html`<p
                 className="ssw-email-summary"
                 data-key-path="summary"
-                tabindex="0"
+                tabIndex="0"
               >
                 ${data.summary}
               </p>`
@@ -473,7 +495,7 @@
                   >Have a project in mind, or know someone who does?</strong
                 ><br />
                 Simply reply to this email, call <a>${contact.phone}</a>, or
-                visit <a>sandystoneworks.com/contact</a>.
+                visit <a>${contact.siteHost}/contact</a>.
               </div>
             </div>
           </div>
@@ -485,12 +507,12 @@
             <a>Contact</a>
           </p>
           <p>
-            Sandy Stoneworks · ${contact.serviceArea}<br />
+            ${contact.siteName} · ${contact.serviceArea}<br />
             ${contact.mailingAddress} · ${contact.phone}
           </p>
           <p style=${{ margin: 0 }}>
             You’re receiving this occasional update as a past client or contact
-            of Sandy Stoneworks.<br />
+            of ${contact.siteName}.<br />
             <a>Unsubscribe (active in real broadcast)</a>
           </p>
         </div>
@@ -501,7 +523,7 @@
   const NewsPreview = ({ entry, widgetFor, getAsset, getCollection }) => {
     const [mode, setMode] = useState("email");
     const [projectsBySlug, setProjectsBySlug] = useState({});
-    const [siteSettings, setSiteSettings] = useState(null);
+    const config = usePreviewConfig();
 
     useEffect(() => {
       let active = true;
@@ -515,13 +537,6 @@
             map[rawSlug] = item;
           });
           setProjectsBySlug(map);
-        })
-        .catch(() => {});
-
-      getCollection("pages", "settings")
-        .then((settingsEntry) => {
-          if (!active || !settingsEntry) return;
-          setSiteSettings(settingsEntry.get("data")?.toJS?.() ?? null);
         })
         .catch(() => {});
 
@@ -558,13 +573,12 @@
       .filter(Boolean);
 
     const contact = {
-      phone: siteSettings?.contact?.phone || "250-589-6513",
-      location: siteSettings?.contact?.location || "Victoria, BC",
-      serviceArea:
-        siteSettings?.contact?.serviceArea ||
-        "Greater Victoria and Pender Island",
-      mailingAddress:
-        siteSettings?.newsletter?.mailingAddress || "Victoria, BC, Canada",
+      siteName: config?.contact?.siteName || "",
+      siteHost: (config?.siteUrl || "").replace(/^https?:\/\//, ""),
+      phone: config?.contact?.phone || "",
+      location: config?.contact?.location || "",
+      serviceArea: config?.contact?.serviceArea || "",
+      mailingAddress: config?.contact?.mailingAddress || "",
     };
 
     const props = {
@@ -574,6 +588,7 @@
       galleryItems,
       featuredProjects,
       contact,
+      config,
       bodyWidget: widgetFor("body"),
     };
 
@@ -620,6 +635,7 @@
   // ---------------------------------------------------------------------------
   const ProjectPreview = ({ entry, widgetFor, getAsset, getCollection }) => {
     const [serviceNames, setServiceNames] = useState({});
+    const config = usePreviewConfig();
 
     useEffect(() => {
       let active = true;
@@ -668,15 +684,15 @@
           title=${title}
           titlePlaceholder="Project title…"
           image=${coverUrl}
-          position=${CROP_POSITIONS[bannerCrop] || CROP_POSITIONS.center}
+          position=${config?.bannerCropPositions?.[bannerCrop]}
           badges=${html`<${HeroBadges} items=${badges} />`}
         >
           <dl
             className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80"
           >
-            ${location && html`<div><dd data-key-path="location" tabindex="0">${location}</dd></div>`}
+            ${location && html`<div><dd data-key-path="location" tabIndex="0">${location}</dd></div>`}
             <div>
-              <dd data-key-path="date" tabindex="0">
+              <dd data-key-path="date" tabIndex="0">
                 ${formatDate(entry.getIn(["data", "date"]), false)}
               </dd>
             </div>
@@ -691,7 +707,7 @@
             <div
               className="prose prose-lg prose-stone max-w-none prose-headings:font-serif"
             >
-              <p className="lead mb-15" data-key-path="summary" tabindex="0">
+              <p className="lead mb-15" data-key-path="summary" tabIndex="0">
                 ${summary || placeholder("Short summary…")}
               </p>
               <div data-cms-body data-key-path="body">${widgetFor("body")}</div>
@@ -699,7 +715,7 @@
             ${
               services.length > 0 &&
               html`
-                <aside data-key-path="services" tabindex="0">
+                <aside data-key-path="services" tabIndex="0">
                   <h2
                     className="text-sm font-semibold tracking-wider text-stone-500 uppercase"
                   >
