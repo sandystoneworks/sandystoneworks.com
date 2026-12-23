@@ -26,6 +26,11 @@ export const EMAIL_FONTS = {
   serif: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif",
 } as const;
 
+/** Wordmark display width in the sent email and CMS preview (px). */
+export const WORDMARK_WIDTH = 400;
+/** The generated wordmark PNG is 2× the display width for high-DPI screens. */
+export const WORDMARK_IMAGE_WIDTH = WORDMARK_WIDTH * 2;
+
 type StyleRule = Record<string, string>;
 
 const c = EMAIL_COLORS;
@@ -70,7 +75,7 @@ export const emailStyles = {
     padding: "26px 28px 22px 28px",
     textAlign: "center",
   },
-  wordmark: { ...image, width: "400px", margin: "0 auto" },
+  wordmark: { ...image, width: `${WORDMARK_WIDTH}px`, margin: "0 auto" },
   dateline: {
     margin: "10px 0 0 0",
     fontFamily: f.sans,

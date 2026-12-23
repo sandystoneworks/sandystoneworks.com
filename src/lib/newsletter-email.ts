@@ -2,7 +2,13 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import wordmarkWhite from "../assets/site/wordmark-white.webp";
 import { newsletter, site } from "../data/site";
-import { EMAIL_COLORS, EMAIL_FONTS, inline } from "./email-styles";
+import {
+  EMAIL_COLORS,
+  EMAIL_FONTS,
+  WORDMARK_IMAGE_WIDTH,
+  WORDMARK_WIDTH,
+  inline,
+} from "./email-styles";
 import { html } from "./html";
 import { getCover, getProjects, type Project } from "./projects";
 import {
@@ -153,7 +159,7 @@ async function renderEmailBodyHtml(
   markup = markup.replace(/<a\b([^>]*)>/gi, (full) => {
     const attrs = parseHtmlAttributes(full);
     const href = absolutizeUrl(attrs.href ?? "#", linkOrigin);
-    return html`<a href="${escapeHtml(href)}" style="${inline("link")}">`;
+    return html`<a href="${escapeHtml(href)}" style="${inline("link")}"></a>`;
   });
 
   // Render standalone image paragraphs (with optional link + optional caption from title).
@@ -175,7 +181,18 @@ async function renderEmailBodyHtml(
         ? html`<p style="${inline("caption")}">${escapeHtml(caption)}</p>`
         : "";
 
-      return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return html`<table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        style="${inline("figure")}"
+      >
+        <tr>
+          <td style="padding:0;">${linkedImg}${captionHtml}</td>
+        </tr>
+      </table>`;
     },
   );
 
@@ -202,7 +219,18 @@ async function renderEmailBodyHtml(
         ? html`<p style="${inline("caption")}">${caption}</p>`
         : "";
 
-      return html`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("figure")}"><tr><td style="padding:0;">${linkedImg}${captionHtml}</td></tr></table>`;
+      return html`<table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        style="${inline("figure")}"
+      >
+        <tr>
+          <td style="padding:0;">${linkedImg}${captionHtml}</td>
+        </tr>
+      </table>`;
     },
   );
 
@@ -215,17 +243,17 @@ async function renderEmailBodyHtml(
 
   // Inline-style standard Markdown elements for email clients.
   markup = markup
-    .replace(/<h1\b[^>]*>/gi, html`<h1 style="${inline("h1")}">`)
-    .replace(/<h2\b[^>]*>/gi, html`<h2 style="${inline("h2")}">`)
-    .replace(/<h3\b[^>]*>/gi, html`<h3 style="${inline("h3")}">`)
-    .replace(/<h4\b[^>]*>/gi, html`<h4 style="${inline("h4")}">`)
-    .replace(/<p>/gi, html`<p style="${inline("p")}">`)
-    .replace(/<ul\b[^>]*>/gi, html`<ul style="${inline("ul")}">`)
-    .replace(/<ol\b[^>]*>/gi, html`<ol style="${inline("ol")}">`)
-    .replace(/<li\b[^>]*>/gi, html`<li style="${inline("li")}">`)
+    .replace(/<h1\b[^>]*>/gi, html`<h1 style="${inline("h1")}"></h1>`)
+    .replace(/<h2\b[^>]*>/gi, html`<h2 style="${inline("h2")}"></h2>`)
+    .replace(/<h3\b[^>]*>/gi, html`<h3 style="${inline("h3")}"></h3>`)
+    .replace(/<h4\b[^>]*>/gi, html`<h4 style="${inline("h4")}"></h4>`)
+    .replace(/<p>/gi, html`<p style="${inline("p")}"></p>`)
+    .replace(/<ul\b[^>]*>/gi, html`<ul style="${inline("ul")}"></ul>`)
+    .replace(/<ol\b[^>]*>/gi, html`<ol style="${inline("ol")}"></ol>`)
+    .replace(/<li\b[^>]*>/gi, html`<li style="${inline("li")}"></li>`)
     .replace(
       /<blockquote\b[^>]*>/gi,
-      html`<blockquote style="${inline("blockquote")}">`,
+      html`<blockquote style="${inline("blockquote")}"></blockquote>`,
     )
     .replace(/<hr\s*\/?>/gi, html`<hr style="${inline("hr")}" />`);
 
@@ -244,11 +272,22 @@ async function renderEmailImage(
   if (metadata) {
     const jpeg = await toEmailJpeg(metadata, assetOrigin, 1080, 82);
     const displayWidth = Math.min(jpeg.width, 536);
-    return html`<img data-email-img="1" src="${escapeHtml(jpeg.url)}" alt="${escapeHtml(alt)}" width="${displayWidth}" style="${inline("photo")}" />`;
+    return html`<img
+      data-email-img="1"
+      src="${escapeHtml(jpeg.url)}"
+      alt="${escapeHtml(alt)}"
+      width="${displayWidth}"
+      style="${inline("photo")}"
+    />`;
   }
 
   const resolvedUrl = absolutizeUrl(rawSrc, assetOrigin);
-  return html`<img data-email-img="1" src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(alt)}" style="${inline("photo")}" />`;
+  return html`<img
+    data-email-img="1"
+    src="${escapeHtml(resolvedUrl)}"
+    alt="${escapeHtml(alt)}"
+    style="${inline("photo")}"
+  />`;
 }
 
 function renderPlainText(
@@ -351,7 +390,7 @@ export async function buildNewsletterEmail(
 
   const wordmarkOut = await getImage({
     src: wordmarkWhite,
-    width: 440,
+    width: WORDMARK_IMAGE_WIDTH,
     format: "png",
   });
   const wordmarkUrl = new URL(wordmarkOut.src, `${assetOrigin}/`).toString();
@@ -380,30 +419,56 @@ export async function buildNewsletterEmail(
               80,
             );
             const projectUrl = `${linkOrigin}/portfolio/${project.id}`;
-            return html`
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("project")}">
-                <tr>
-                  <td style="padding:0;">
-                    <a href="${escapeHtml(projectUrl)}" style="display:block;text-decoration:none;">
-                      <img src="${escapeHtml(projectCover.url)}" alt="${escapeHtml(project.data.title)}" width="534" style="${inline("projectImage")}" />
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="${inline("projectBody")}">
-                    <h3 style="${inline("projectTitle")}">
-                      <a href="${escapeHtml(projectUrl)}" style="${inline("projectTitleLink")}">${escapeHtml(project.data.title)}</a>
-                    </h3>
-                    ${
-                      project.data.location
-                        ? html`<p style="${inline("projectLocation")}">${escapeHtml(project.data.location)}</p>`
-                        : ""
-                    }
-                    <p style="${inline("projectSummary")}">${escapeHtml(project.data.summary)}</p>
-                    <a href="${escapeHtml(projectUrl)}" style="${inline("button")}">View project &rarr;</a>
-                  </td>
-                </tr>
-              </table>`;
+            return html` <table
+              role="presentation"
+              width="100%"
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="${inline("project")}"
+            >
+              <tr>
+                <td style="padding:0;">
+                  <a
+                    href="${escapeHtml(projectUrl)}"
+                    style="display:block;text-decoration:none;"
+                  >
+                    <img
+                      src="${escapeHtml(projectCover.url)}"
+                      alt="${escapeHtml(project.data.title)}"
+                      width="534"
+                      style="${inline("projectImage")}"
+                    />
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td style="${inline("projectBody")}">
+                  <h3 style="${inline("projectTitle")}">
+                    <a
+                      href="${escapeHtml(projectUrl)}"
+                      style="${inline("projectTitleLink")}"
+                      >${escapeHtml(project.data.title)}</a
+                    >
+                  </h3>
+                  ${
+                    project.data.location
+                      ? html`<p style="${inline("projectLocation")}">
+                          ${escapeHtml(project.data.location)}
+                        </p>`
+                      : ""
+                  }
+                  <p style="${inline("projectSummary")}">
+                    ${escapeHtml(project.data.summary)}
+                  </p>
+                  <a
+                    href="${escapeHtml(projectUrl)}"
+                    style="${inline("button")}"
+                    >View project &rarr;</a
+                  >
+                </td>
+              </tr>
+            </table>`;
           }),
         )
       ).join("")
@@ -417,21 +482,37 @@ export async function buildNewsletterEmail(
           galleryPhotos.map(async (photo, i) => {
             const img = await toEmailImage(photo.image, assetOrigin, 1080, 82);
             const alt = photo.caption ?? `${post.data.title}, photo ${i + 1}`;
-            return html`
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("galleryItem")}">
-                <tr>
-                  <td style="padding:0;">
-                    <a href="${escapeHtml(webUrl)}" style="display:block;text-decoration:none;">
-                      <img src="${escapeHtml(img.url)}" alt="${escapeHtml(alt)}" width="${img.width}" style="${inline("photo")}" />
-                    </a>
-                    ${
-                      photo.caption
-                        ? html`<p style="${inline("caption")}">${escapeHtml(photo.caption)}</p>`
-                        : ""
-                    }
-                  </td>
-                </tr>
-              </table>`;
+            return html` <table
+              role="presentation"
+              width="100%"
+              cellpadding="0"
+              cellspacing="0"
+              border="0"
+              style="${inline("galleryItem")}"
+            >
+              <tr>
+                <td style="padding:0;">
+                  <a
+                    href="${escapeHtml(webUrl)}"
+                    style="display:block;text-decoration:none;"
+                  >
+                    <img
+                      src="${escapeHtml(img.url)}"
+                      alt="${escapeHtml(alt)}"
+                      width="${img.width}"
+                      style="${inline("photo")}"
+                    />
+                  </a>
+                  ${
+                    photo.caption
+                      ? html`<p style="${inline("caption")}">
+                          ${escapeHtml(photo.caption)}
+                        </p>`
+                      : ""
+                  }
+                </td>
+              </tr>
+            </table>`;
           }),
         )
       ).join("")
@@ -455,151 +536,256 @@ export async function buildNewsletterEmail(
 
     const previewBanner =
       mode === "preview"
-        ? html`
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;background-color:#35452f;border-radius:10px;">
+        ? html` <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="margin:0 0 16px 0;background-color:#35452f;border-radius:10px;"
+          >
             <tr>
-              <td style="padding:14px 20px;font-family:${EMAIL_FONTS.sans};font-size:13px;line-height:1.5;color:#f7f7f2;">
-                <strong style="color:#ffffff;">Test Preview</strong> &mdash; This preview was sent automatically from your draft.
+              <td
+                style="padding:14px 20px;font-family:${EMAIL_FONTS.sans};font-size:13px;line-height:1.5;color:#f7f7f2;"
+              >
+                <strong style="color:#ffffff;">Test Preview</strong> &mdash;
+                This preview was sent automatically from your draft.
                 <br />
-                <a href="${escapeHtml(previewWebUrl)}" style="color:#d6e3cc;text-decoration:underline;font-weight:600;">View web preview</a>
+                <a
+                  href="${escapeHtml(previewWebUrl)}"
+                  style="color:#d6e3cc;text-decoration:underline;font-weight:600;"
+                  >View web preview</a
+                >
                 &nbsp;&middot;&nbsp;
-                <a href="${RESEND_BROADCASTS_URL}" style="color:#d6e3cc;text-decoration:underline;font-weight:600;">Open Resend Broadcasts &rarr;</a>
+                <a
+                  href="${RESEND_BROADCASTS_URL}"
+                  style="color:#d6e3cc;text-decoration:underline;font-weight:600;"
+                  >Open Resend Broadcasts &rarr;</a
+                >
               </td>
             </tr>
           </table>`
         : "";
 
     return html`<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="x-apple-disable-message-reformatting" />
-  <title>${escapeHtml(post.data.title)}</title>
-</head>
-<body style="${inline("page")};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLORS.bg};">
-    ${escapeHtml(post.data.summary)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
-  </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${COLORS.bg};">
-    <tr>
-      <td align="center" style="${inline("frame")}">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("container")}">
-          <tr>
-            <td style="padding:0;">
-              ${previewBanner}
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("card")}">
-                <!-- Masthead -->
-                <tr>
-                  <td align="center" style="${inline("masthead")}">
-                    <a href="${escapeHtml(linkOrigin)}" style="display:inline-block;text-decoration:none;">
-                      <img src="${escapeHtml(wordmarkUrl)}" alt="${escapeHtml(site.name)}" style="${inline("wordmark")}" />
-                    </a>
-                    <p style="${inline("dateline")}">
-                      ${escapeHtml(formattedDate)} &middot; ${escapeHtml(site.location)}
-                    </p>
-                  </td>
-                </tr>
+      <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+          />
+          <meta name="x-apple-disable-message-reformatting" />
+          <title>${escapeHtml(post.data.title)}</title>
+        </head>
+        <body
+          style="${inline("page")};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;"
+        >
+          <div
+            style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLORS.bg};"
+          >
+            ${escapeHtml(post.data.summary)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+          </div>
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="background-color:${COLORS.bg};"
+          >
+            <tr>
+              <td align="center" style="${inline("frame")}">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="${inline("container")}"
+                >
+                  <tr>
+                    <td style="padding:0;">
+                      ${previewBanner}
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        style="${inline("card")}"
+                      >
+                        <!-- Masthead -->
+                        <tr>
+                          <td align="center" style="${inline("masthead")}">
+                            <a
+                              href="${escapeHtml(linkOrigin)}"
+                              style="display:inline-block;text-decoration:none;"
+                            >
+                              <img
+                                src="${escapeHtml(wordmarkUrl)}"
+                                alt="${escapeHtml(site.name)}"
+                                width="${WORDMARK_WIDTH}"
+                                style="${inline("wordmark")}"
+                              />
+                            </a>
+                            <p style="${inline("dateline")}">
+                              ${escapeHtml(formattedDate)} &middot;
+                              ${escapeHtml(site.location)}
+                            </p>
+                          </td>
+                        </tr>
 
-                ${
-                  cover
-                    ? html`<!-- Cover photo -->
-                <tr>
-                  <td style="padding:0;">
-                    <img src="${escapeHtml(cover.url)}" alt="${escapeHtml(post.data.title)}" width="600" style="${inline("cover")}" />
-                  </td>
-                </tr>`
-                    : ""
-                }
+                        ${
+                          cover
+                            ? html`<!-- Cover photo -->
+                                <tr>
+                                  <td style="padding:0;">
+                                    <img
+                                      src="${escapeHtml(cover.url)}"
+                                      alt="${escapeHtml(post.data.title)}"
+                                      width="600"
+                                      style="${inline("cover")}"
+                                    />
+                                  </td>
+                                </tr>`
+                            : ""
+                        }
 
-                <!-- Main content -->
-                <tr>
-                  <td style="${inline("content")}">
-                    <h1 style="${inline("title")}">
-                      ${escapeHtml(post.data.title)}
-                    </h1>
-                    ${
-                      post.data.summary
-                        ? html`<p style="${inline("summary")}">${escapeHtml(post.data.summary)}</p>`
-                        : ""
-                    }
-                    ${bodyHtml}
-                  </td>
-                </tr>
+                        <!-- Main content -->
+                        <tr>
+                          <td style="${inline("content")}">
+                            <h1 style="${inline("title")}">
+                              ${escapeHtml(post.data.title)}
+                            </h1>
+                            ${
+                              post.data.summary
+                                ? html`<p style="${inline("summary")}">
+                                    ${escapeHtml(post.data.summary)}
+                                  </p>`
+                                : ""
+                            }
+                            ${bodyHtml}
+                          </td>
+                        </tr>
 
-                ${
-                  featuredProjectsHtml
-                    ? html`<!-- Featured projects -->
-                <tr>
-                  <td style="${inline("section")}">
-                    <h2 style="${inline("sectionHeading")}">
-                      Featured Projects
-                    </h2>
-                    ${featuredProjectsHtml}
-                  </td>
-                </tr>`
-                    : ""
-                }
+                        ${
+                          featuredProjectsHtml
+                            ? html`<!-- Featured projects -->
+                                <tr>
+                                  <td style="${inline("section")}">
+                                    <h2 style="${inline("sectionHeading")}">
+                                      Featured Projects
+                                    </h2>
+                                    ${featuredProjectsHtml}
+                                  </td>
+                                </tr>`
+                            : ""
+                        }
+                        ${
+                          galleryHtml
+                            ? html`<!-- Photo gallery -->
+                                <tr>
+                                  <td style="${inline("section")}">
+                                    <h2 style="${inline("sectionHeading")}">
+                                      Photos
+                                    </h2>
+                                    ${galleryHtml}
+                                  </td>
+                                </tr>`
+                            : ""
+                        }
 
-                ${
-                  galleryHtml
-                    ? html`<!-- Photo gallery -->
-                <tr>
-                  <td style="${inline("section")}">
-                    <h2 style="${inline("sectionHeading")}">
-                      Photos
-                    </h2>
-                    ${galleryHtml}
-                  </td>
-                </tr>`
-                    : ""
-                }
+                        <!-- Warm sign-off / Contact CTA -->
+                        <tr>
+                          <td style="${inline("ctaWrap")}">
+                            <table
+                              role="presentation"
+                              width="100%"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                              style="${inline("cta")}"
+                            >
+                              <tr>
+                                <td style="${inline("ctaText")}">
+                                  <strong style="${inline("ctaStrong")}"
+                                    >Have a project in mind, or know someone who
+                                    does?</strong
+                                  ><br />
+                                  Simply reply to this email, call
+                                  <a
+                                    href="tel:${escapeHtml(site.phone)}"
+                                    style="${inline("link")}"
+                                    >${escapeHtml(site.phone)}</a
+                                  >, or visit
+                                  <a
+                                    href="${escapeHtml(linkOrigin)}/contact"
+                                    style="${inline("link")}"
+                                    >sandystoneworks.com/contact</a
+                                  >.
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
 
-                <!-- Warm sign-off / Contact CTA -->
-                <tr>
-                  <td style="${inline("ctaWrap")}">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${inline("cta")}">
-                      <tr>
-                        <td style="${inline("ctaText")}">
-                          <strong style="${inline("ctaStrong")}">Have a project in mind, or know someone who does?</strong><br />
-                          Simply reply to this email, call <a href="tel:${escapeHtml(site.phone)}" style="${inline("link")}">${escapeHtml(site.phone)}</a>, or visit <a href="${escapeHtml(linkOrigin)}/contact" style="${inline("link")}">sandystoneworks.com/contact</a>.
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Footer -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td align="center" style="${inline("footer")}">
-                    <p style="${inline("footerParagraph")}">
-                      <a href="${escapeHtml(mode === "preview" ? previewWebUrl : webUrl)}" style="${inline("footerLink")}">View this update on the website</a>
-                      &nbsp;&middot;&nbsp;
-                      <a href="${escapeHtml(linkOrigin)}/portfolio" style="${inline("footerLink")}">Portfolio</a>
-                      &nbsp;&middot;&nbsp;
-                      <a href="${escapeHtml(linkOrigin)}/contact" style="${inline("footerLink")}">Contact</a>
-                    </p>
-                    <p style="${inline("footerParagraph")}">
-                      ${escapeHtml(site.name)} &middot; ${escapeHtml(site.serviceArea)}<br />
-                      ${escapeHtml(mailingAddress)} &middot; ${escapeHtml(site.phone)}
-                    </p>
-                    <p style="margin:0;">
-                      You’re receiving this occasional update as a past client or contact of ${escapeHtml(site.name)}.<br />
-                      <a href="${unsubscribeHref}" style="${inline("footerLink")}">${unsubscribeLabel}</a>
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+                      <!-- Footer -->
+                      <table
+                        role="presentation"
+                        width="100%"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                      >
+                        <tr>
+                          <td align="center" style="${inline("footer")}">
+                            <p style="${inline("footerParagraph")}">
+                              <a
+                                href="${escapeHtml(mode === "preview" ? previewWebUrl : webUrl)}"
+                                style="${inline("footerLink")}"
+                                >View this update on the website</a
+                              >
+                              &nbsp;&middot;&nbsp;
+                              <a
+                                href="${escapeHtml(linkOrigin)}/portfolio"
+                                style="${inline("footerLink")}"
+                                >Portfolio</a
+                              >
+                              &nbsp;&middot;&nbsp;
+                              <a
+                                href="${escapeHtml(linkOrigin)}/contact"
+                                style="${inline("footerLink")}"
+                                >Contact</a
+                              >
+                            </p>
+                            <p style="${inline("footerParagraph")}">
+                              ${escapeHtml(site.name)} &middot;
+                              ${escapeHtml(site.serviceArea)}<br />
+                              ${escapeHtml(mailingAddress)} &middot;
+                              ${escapeHtml(site.phone)}
+                            </p>
+                            <p style="margin:0;">
+                              You’re receiving this occasional update as a past
+                              client or contact of ${escapeHtml(site.name)}.<br />
+                              <a
+                                href="${unsubscribeHref}"
+                                style="${inline("footerLink")}"
+                                >${unsubscribeLabel}</a
+                              >
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>`;
   };
 
   return {
